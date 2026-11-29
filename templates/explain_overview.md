@@ -37,10 +37,12 @@ following step, and the shape is learned by running them in order.
 What an item is
 ===============
 
-An item is a record of work or a proposal, not a specification. The
-authoritative specification is the code and `README.md` of the crate; those
-must make sense without the backlog. The rule is one-way: an item may cite
-`src/` and `README.md`, but neither of them may point back at an item.
+An item is a record of work or of what somebody said about it -- a review of
+a change, a report of a bug, a complaint about the program -- and never a
+specification. The authoritative specification is the code and `README.md`
+of the crate; those must make sense without the backlog. The rule is one-way:
+an item may cite `src/` and `README.md`, but neither of them may point back
+at an item.
 
 The reason is what a backlog is. It says what is being considered, what was
 turned down and why, and who said what -- the work's own record, written for

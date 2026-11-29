@@ -6,9 +6,10 @@ yet: proposals, bug reports, and other pieces of work. It is managed with
 
 ## What this directory is for
 
-An item is a **record of work or a proposal**, not a specification. The
-authoritative specification is the code and `README.md` of the crate; those
-must make sense without this directory.
+An item is a **record of work or of what somebody said about it** -- a review
+of a change, a report of a bug, a complaint about the program -- and never a
+specification. The authoritative specification is the code and `README.md` of
+the crate; those must make sense without this directory.
 
 ## Where an item is
 

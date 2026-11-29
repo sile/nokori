@@ -134,6 +134,29 @@ fn create_writes_the_feedback_template() {
 }
 
 #[test]
+fn create_writes_the_review_template() {
+    let content = create_and_read(
+        "review",
+        "review",
+        "check-the-parse",
+        "# Review:",
+        &["## Target", "## Goal", "## Participants", "## Discussion"],
+    );
+    // A review is an exchange: the template has to show how one is written,
+    // since the shape is the only thing separating it from the other kinds.
+    assert!(content.contains("### Q1"), "{content}");
+    // The names on the entries mean nothing unless something says who they
+    // are, and the section is where a name is added when somebody joins.
+    assert!(content.contains("- author:"), "{content}");
+    assert!(content.contains("(by "), "{content}");
+    // The goal comes after the target, so a reader knows what is reviewed
+    // before what it is being reviewed for.
+    let target = content.find("## Target").expect("no target section");
+    let goal = content.find("## Goal").expect("no goal section");
+    assert!(target < goal, "{content}");
+}
+
+#[test]
 fn every_template_says_how_to_refer_to_an_item() {
     // The rule is in `explain references`, and every template meets the writer
     // where they are: one line, one example, and the pointer.
@@ -142,6 +165,7 @@ fn every_template_says_how_to_refer_to_an_item() {
         ("rfc", "cache-the-parse"),
         ("plan", "split-the-lexer"),
         ("feedback", "faster-listing"),
+        ("review", "check-the-parse"),
     ] {
         let content = create_and_read(&format!("refs-{kind}"), kind, slug, "# ", &[]);
         assert!(
@@ -179,7 +203,10 @@ fn create_refuses_an_unknown_kind() {
     // The error has to say which kinds there are, since the reader guessed
     // wrong and `create` has no other way to tell them.
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("rfc, bug, plan, feedback"), "{stderr}");
+    assert!(
+        stderr.contains("rfc, bug, plan, feedback, review"),
+        "{stderr}"
+    );
 
     std::fs::remove_dir_all(&dir).expect("failed to clean up");
 }

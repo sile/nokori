@@ -57,6 +57,7 @@ name in `backlog/closed/` once it is closed.
 - `bug` -- a problem, and what was done about it.
 - `plan` -- a piece of work, and its progress.
 - `feedback` -- words from somebody else, kept as they arrived.
+- `review` -- questions asked of one change, and the answers.
 
 An item is either *open* or *closed*, and the directory it is in says which.
 There is no other state and no status field in the file; `nokori close` is

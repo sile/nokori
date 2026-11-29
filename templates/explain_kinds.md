@@ -73,14 +73,43 @@ with them. The reporter's side of that command -- where the words come from,
 what the run writes -- is `nokori explain feedback`.
 
 
+review
+======
+
+What a reviewer has to say about one change before it lands, kept as the
+exchange it was: numbered questions with the answers under them, and a goal
+that says what the review was for.
+
+Write one when the review is worth more than a comment on the change: when a
+question has to be asked and answered, when the answer changes what the next
+question is, or when a review that found nothing is itself worth recording. A
+review that says "looks fine" and ends there is a comment on the pull request.
+
+The difference from `feedback` is how it moves. Both are written by somebody
+other than whoever did the work, and both keep the reason rather than the
+decision. Feedback is what one person saw, written once and answered once in
+its Outcome. A review is the exchange itself: it grows as answers arrive, and
+it has not finished until the other person has.
+
+The difference from `plan` is the same thing from the other side. A plan's
+steps are ordered by whoever wrote them and ticked by that person; a review's
+questions are answered by somebody else, and the answer comes when it comes.
+
+Sections: Target, Goal, Discussion.
+
+A review and the change it reviews have lives of their own: either may settle
+first, and the rule about citing a closed item is the same here as anywhere
+else. Run `nokori explain references` for that rule.
+
+
 Choosing between the kinds
 ==========================
 
-The three kinds are one decision and two pieces of work. `rfc` and `bug` are
-the decisions: one says what the contract should become, the other says the
-contract is already broken. `plan` is the work, whether or not an item
-records why it is being done. `feedback` is the reason, kept until a decision
-is made about it, and it is closed by that decision rather than by work.
+`rfc` and `bug` are the decisions: one says what the contract should become,
+the other says the contract is already broken. `plan` and `review` are the
+work: one is done by the person who wrote it, the other by somebody asked to
+look at it. `feedback` is the reason, kept until a decision is made about it,
+and it is closed by that decision rather than by work.
 
 Choosing between `rfc` and `bug` is a question about the answer: is what
 should happen already written down (a `bug`), or is it the thing being decided
@@ -97,6 +126,11 @@ When the same request is filed as an `rfc`, the reason is summarized in the
 Motivation by whoever argues for the change; when it is filed as feedback,
 the reason is the file, and the proposal, if there is one, comes later and
 cites it.
+
+`review` is chosen by what is being said and to whom: it is about one change,
+and it is said to the person making that change, as a question that expects an
+answer. A remark about the program, said to nobody in particular, is feedback;
+a piece of work whose steps are the writer's own is a plan.
 
 Every kind is closed the same way, and the kind does not change while the item
 is open. If the kind was wrong, the file is deleted and created again.

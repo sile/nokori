@@ -49,6 +49,7 @@ pub const KINDS: &[(&str, &str)] = &[
     ("bug", include_str!("../templates/item_bug.md")),
     ("plan", include_str!("../templates/item_plan.md")),
     ("feedback", include_str!("../templates/item_feedback.md")),
+    ("review", include_str!("../templates/item_review.md")),
 ];
 
 /// The kind `feedback` writes.

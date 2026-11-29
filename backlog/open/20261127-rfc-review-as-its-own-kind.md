@@ -142,8 +142,12 @@ told in the template's comments rather than enforced.
 The change under review is linked from `Target`, not copied: the item cites
 the pull request or the commit it was written against, and the code never
 cites the item back. The same rule then holds for the review as for any other
-item -- a closed review cites only closed items -- with the consequence that a
-review cannot close while the change it reviews is still an open item.
+item -- a closed review cites only closed items -- and what follows from it is
+the same as for any other pair of items: a review and the change it reviews
+have lives of their own, either may settle first, and whichever closes second
+links the one that went first. A review that names a change still open stays
+open while it does, or the change is closed and the review closes after it;
+nothing here makes that a rule about reviews.
 
 `nokori explain kinds` gains a `review` entry and a paragraph in "Choosing
 between the kinds"; `explain` may also want a topic of its own for the review
@@ -179,11 +183,8 @@ which is the part of a review that matters most.
 
 ## Open questions
 
-A review reviews a change that is still being made, so a review that closes
-while its change is open is closed citing an open item, which the rule forbids.
-None is made here: the rule stays the same for `review` as for every other
-kind, and the review waits until its change has settled, or the change is
-abandoned and the review closes against the record that it was abandoned.
+None. The sections are the shape this RFC argues for, and everything else
+about a review is what any other item already does.
 
 ## Outcome
 

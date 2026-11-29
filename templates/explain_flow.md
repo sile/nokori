@@ -149,7 +149,8 @@ the same reason.
 An item is closed when it is settled, not when the work is finished. A `bug`
 that turns out not to be a bug, an `rfc` that is turned down, and a `plan`
 whose steps were decided against are all closed, with the reason in
-`## Outcome`.
+`## Outcome`. So is a `review` whose questions have been answered, or whose
+answer turned out to be that nobody was going to answer them.
 
 An `rfc` that is accepted is the case those examples do not cover, and it
 stays open until the change it names has landed. The decision is settled when
@@ -167,7 +168,10 @@ reviewer does not, and the two are read differently and at different times.
 Put in the same diff, the item is noise in the review and the code is noise
 in the record. So an RFC is not carried in the pull request that brings in
 its change: the RFC is in `backlog/open/` while the work is done, and in the
-branch the work is on, but not in the diff the request brings in.
+branch the work is on, but not in the diff the request brings in. A `review`
+is written about a change rather than being one, so it is not in that diff
+either: the review goes in on its own, as any item does, and the pull request
+it is about does not carry the file.
 
 Committing the two together is a concession to the arrangement, not the rule.
 A project that works on the default branch alone, without branches or pull
@@ -197,6 +201,15 @@ implementation is refused only if the file itself is unfinished -- an empty
 is the habit this section describes, and the reason for it: a design that is
 edited after it closed leaves a record that says something no longer true.
 
+A `review` is the other way round. An RFC is written before its change and
+stays open until the change lands; a review is written while the change is in
+front of the reviewer, and what it has to say is finished when the answers
+are -- which is usually before the change does. Neither lifespan contains the
+other, so either may close first, and the rule for a pair of items holds as it
+does anywhere else: whichever closes second links the one that went first. A
+review that closed while the change it reviewed was still open is an ordinary
+case, not a broken one.
+
 
 Stopping without closing
 ========================
@@ -206,7 +219,9 @@ in its body. For a `plan`, that is the normal way to stop and resume later:
 the unchecked steps say where the work stopped, so no other record is needed.
 
 A `bug` that cannot be fixed for now, and an `rfc` whose open questions are
-waiting on something, are the same: they stay open, and the body says why.
+waiting on something, are the same: they stay open, and the body says why. A
+`review` with a question nobody has answered yet is the same case again, and
+an answer saying that the question will not be answered is what lets it close.
 
 
 A file the command does not take

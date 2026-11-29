@@ -3,8 +3,8 @@
 ## Summary
 
 A `review` becomes a kind of item. What a reviewer says about a change before
-it lands -- what they looked at, what they found, what they would have done
-differently -- gets a file of its own, instead of being said in the pull
+it lands -- the questions they ask of it, the answers they get, and what the
+asking came to -- gets a file of its own, instead of being said in the pull
 request, in the commit, or in a `feedback` item that happens to mention it.
 
 The shape is the proposal: whether `review` is a kind at all, where the
@@ -29,11 +29,15 @@ change being edited or merged, or by the review being the reason it was not. Fee
 review is written against a change that is still open, and it is stale the
 moment the change lands.
 
-A review has a shape that feedback does not. A reviewer is asked to look, so
-the file says what was looked at and what was found, and a reviewer who found
-nothing says so rather than leaving the file out. That is the part a kind
-would make clearer than a paragraph in a pull request, and it is what the
-sections are for.
+What separates a review from a `plan` is how it moves. A plan's steps are
+ordered by whoever wrote them, and a step is done when that person says so. A
+review asks questions of somebody else and gets answers when they come, and an
+answer changes the next question. That is a shape `plan` can hold only by
+stuffing the exchange into `Notes`, where it has no structure of its own and
+is unreadable after the third round. Feedback is answered too, but in its
+`Outcome` and once: its body is what one person saw, and it is written
+last. A review is the exchange itself, and it has not finished growing until
+the other person has finished answering.
 
 ## Design
 
@@ -42,23 +46,110 @@ sections are for.
 changes otherwise: `check`, `close`, and the link rules treat it like any
 other item.
 
-The sections the template starts with, to be argued about and reshaped:
+The sections the template starts with:
 
-- `## Summary` -- the change reviewed, named so that a reader knows what the
-  file is about without opening anything else;
-- `## What I looked at` -- the parts of the change the review covers, and what
-  was left out;
-- `## What I found` -- what the reviewer saw, as they would say it;
-- `## Notes` -- anything else, including what is expected of the change back;
-- `## Outcome` -- written at the close, saying how the change answered the
-  review.
+- `## Target` -- the change under review, linked, and how much of it the
+  review covers;
+- `## Goal` -- what the review is for, in the way a plan's goal is what the
+  plan is for: deciding whether the change may land, understanding how it is
+  shaped, or something else again. Not every review ends in a verdict, and the
+  goal is what says which kind this one is;
+- `## Discussion` -- the review itself, as numbered questions with the
+  answers under them, rather than a report;
+- `## Outcome` -- written at the close, saying what the review came to.
 
-The change under review is linked, not copied: the item cites the pull request
-or the commit it was written against, and the code never cites the item back.
+`Target` comes first because a reader needs to know what is being reviewed
+before what for, and `Goal` follows it as the one thing about the review that
+is not expected to change. A review is written against a change that is still
+moving, and the discussion grows as answers arrive and questions change with
+them; through all of that the goal stays put, because nothing in a review
+tends to make its author want a different one. Nothing enforces that -- the
+goal is an ordinary section, rewritten like any other -- but a review whose
+goal has to change is a review that discovered it was asking the wrong
+question, and the answer is a new review rather than a rewritten one.
+
+The goal is also what gives the outcome something to answer. "Did the change
+land?" is not an answer for a review whose goal was to understand how the
+change is shaped, and a review that found nothing wrong has still come to
+something. `Outcome` is written against the goal, so a goal that stays put
+keeps the last section writable.
+
+`Discussion` is where a review differs from every other kind. A plan's steps are
+ordered by whoever wrote them and each box is ticked by that person; a review's
+questions are answered by somebody else, and the answer comes when it comes. So
+the section is a list of numbered questions, each with its answers under it:
+
+    ### Q1
+
+    > what happens on `None` here?
+    > (by reviewer)
+
+    it errors; `None` is the caller's bug.
+    (by author)
+
+    another answer, from somebody else.
+    (by a third person)
+
+    > so should it be `Result`?
+    > (by reviewer)
+
+    yes, at the call sites that can fail.
+    (by author)
+
+    ### Q2
+
+    > is this function touched by the parser rewrite?
+    > (by author)
+
+    it is being rewritten in another pull request.
+    (by author)
+
+A question is a `### Q<n>` heading, with the question itself quoted and the
+name of the person asking it at the end of the quote. The answers are ordinary
+prose under it, each ending with the name of the person who wrote it. When an
+answer raises another question, it goes into the same section as a further
+quote rather than a new heading: the question number says which question is
+being worked out, and a question that is the same question being pushed further
+is the same question.
+
+The number is there so that the rest of the file, or a commit message, or a
+review comment elsewhere, can name the question it is about: `Q1` is a name the
+reviewer did not have to invent. It is also why the question is not summarised
+in its heading -- the heading's only job is the number, and asking the reviewer
+to write a summary as well puts work where it does not help.
+
+The author is written on every entry, whether or not it seems obvious, and
+whether or not it is the author of the change. A review is a conversation
+between people, and the other person's remark is the reason to write it down;
+the date is not written, because the file's name has one and the entries are in
+the order they were made.
+
+There is no one-way entry: a remark that needs no answer is a question the
+writer asked themselves, written the same way as any other and answered by the
+writer. The reason to refuse a bare note is what most of these turn out to be:
+a memo the reviewer wrote for themselves, that somebody else comes along and
+adds a remark to. An entry that a passer-by can add to has to say who each
+writer was, and an entry with no question has no owner to name -- so the shape
+that most invites a second voice is the one that cannot record it.
+
+An unanswered question keeps the review open, because a question still open is
+the review still doing its work and closing it says the review has come to
+something. What does not keep it open is a question nobody is going to answer:
+the reviewer writes that down as an answer, and the review can then be closed
+with that in its `Outcome`. `close` cannot tell these apart, so the rule is
+told in the template's comments rather than enforced.
+
+The change under review is linked from `Target`, not copied: the item cites
+the pull request or the commit it was written against, and the code never
+cites the item back. The same rule then holds for the review as for any other
+item -- a closed review cites only closed items -- with the consequence that a
+review cannot close while the change it reviews is still an open item.
+
 `nokori explain kinds` gains a `review` entry and a paragraph in "Choosing
 between the kinds"; `explain` may also want a topic of its own for the review
 side of the flow, if the sections turn out to need more than a template's
-comments to explain.
+comments to explain. No new command: `nokori create review <slug>` is the
+whole entry point, on the same reasoning as the other kinds.
 
 ## Alternatives
 
@@ -74,37 +165,25 @@ that says how it was answered.
 `explain kinds` could say when the subject is a change rather than the
 program. It loses on the form: feedback's section is deliberately shapeless,
 which is what lets a person write it in their own words, and a review is
-written by somebody who was asked to look and is expected to say what they
-looked at. A kind whose whole reason is a shape should not be a kind whose
-rule is that there is no shape.
+written by somebody who was asked to look and is expected to bring back an
+answer to a goal. A kind whose whole reason is a shape should not be a kind
+whose rule is that there is no shape.
 
 **A `plan` with the review in a step.** The step can be ticked when the
 review is done, and the file is already the place for work that spans more
 than a sitting. It loses because a plan says what will be done, and a review
-says what was found: a step whose body is the finding is a kind with a
-heading the wrong way round.
+says how the asking went: a step whose body is the answer is a kind with a
+heading the wrong way round. More than that, a plan has no room for the
+question that waits on somebody else and changes when the answer arrives,
+which is the part of a review that matters most.
 
 ## Open questions
 
-Whether the sections above are the right ones. The three argued for here are
-`What I looked at` and `What I found`, and a `Summary` that names the change;
-whether `Notes` earns its place is the first thing to try. Each section wants
-a comment in the template saying what belongs, the way the other kinds do, so
-some of this is writing rather than deciding.
-
-Whether a review may cite an open item. It reviews a change that is still
-being made, so the thing it is about is often an open `rfc` or `plan`, and
-naming it is the whole point. That is allowed today, since only a closed item
-is barred from citing an open one -- but a review is closed while the change
-it reviews is often still open, which is the shape the rule was written to
-prevent. Expected answer: the rule stays as it is, and a review whose change
-has not landed is either kept open until it does, like an accepted RFC, or
-closed as a record of a review of a change that no longer exists.
-
-Whether `nokori` wants a command for the review side of the flow, in the way
-`nokori feedback` exists for reports from outside. Expected answer: not yet.
-A review is written from inside the repository by somebody who already has
-the template in front of them, which is `create`.
+A review reviews a change that is still being made, so a review that closes
+while its change is open is closed citing an open item, which the rule forbids.
+None is made here: the rule stays the same for `review` as for every other
+kind, and the review waits until its change has settled, or the change is
+abandoned and the review closes against the record that it was abandoned.
 
 ## Outcome
 

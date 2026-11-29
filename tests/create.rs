@@ -140,11 +140,14 @@ fn create_writes_the_review_template() {
         "review",
         "check-the-parse",
         "# Review:",
-        &["## Target", "## Goal", "## Discussion"],
+        &["## Target", "## Goal", "## Participants", "## Discussion"],
     );
     // A review is an exchange: the template has to show how one is written,
     // since the shape is the only thing separating it from the other kinds.
     assert!(content.contains("### Q1"), "{content}");
+    // The names on the entries mean nothing unless something says who they
+    // are, and the section is where a name is added when somebody joins.
+    assert!(content.contains("- author:"), "{content}");
     assert!(content.contains("(by "), "{content}");
     // The goal comes after the target, so a reader knows what is reviewed
     // before what it is being reviewed for.

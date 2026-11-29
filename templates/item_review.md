@@ -45,6 +45,33 @@ citing this one, not a rewritten goal.
 
 Delete this comment once the paragraph is here. -->
 
+## Participants
+
+<!-- NOKORI_TODO: (optional) who is in the review, so that the names on the
+entries below have something to point at.
+
+    - author: the person who wrote the change
+    - reviewer: the person who asked what happens on `None`
+    - reviewer (public API): the person looking only at what this does to the
+      API
+
+A name says what the person is doing here, and a person doing two things is
+written twice rather than given a name that does both: `(by author)` in the
+section below has to mean one role, or the entry says less than it looks like
+it says.
+
+This section does not have to be right the first time. People arrive in the
+middle of a review, somebody takes only one angle, and a question comes from
+somebody who was not there when the file was opened -- add a line then, and
+the entries above it already name the person, since a name means the same at
+the top of the file and at the bottom.
+
+Leave the section out when there is nobody to name: a review with one person
+in it has no entries that would be ambiguous without it.
+
+Delete this comment once the list is here, or the whole section if there is
+nobody to list. -->
+
 ## Discussion
 
 <!-- NOKORI_TODO: the review itself: numbered questions, with the answers
@@ -65,7 +92,8 @@ under each.
     (by author)
 
 A question is a `### Q<n>` heading with the question quoted under it, and the
-name of whoever asked at the end of the quote. The answers are plain prose
+name of whoever asked at the end of the quote. Names are the ones listed under
+`Participants`; if a name is not there yet, add it there. The answers are plain prose
 under it, each ending with the name of whoever wrote it. An answer that asks
 something further goes into the same question as another quote, rather than
 into a question of its own: the number says which question is being worked

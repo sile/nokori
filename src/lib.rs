@@ -34,14 +34,14 @@ mod marker;
 mod model;
 mod templates;
 
-pub use command_check::{ItemSource, check_item};
+pub use command_check::{CheckReport, ItemSource, check_item};
 pub use command_close::{
     CloseDecision, CloseSource, check_filled_in, close_item, open_items_linking,
 };
 pub use command_tree::{Direction, Tree, tree_of};
 pub use item::{is_item_path, item_label, link_name, state_label};
 pub use links::{Link, is_external, links, normalize, target_path};
-pub use marker::find_marker;
+pub use marker::{find_marker, without_comments};
 pub use model::{Clock, Item, feedback_content, feedback_name, is_valid_slug, item_name};
 pub use templates::{
     BACKLOG_DIR, BACKLOG_README_TEMPLATE, CLOSED_DIR, CLOSED_README_TEMPLATE, KINDS, OPEN_DIR,

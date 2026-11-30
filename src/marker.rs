@@ -15,19 +15,59 @@ use crate::templates::{OUTCOME_SECTION, TODO_MARKER};
 /// rest of such a file is commented out as far as a reader is concerned, and a
 /// marker in it is as unfinished as one in a closed comment.
 pub fn find_marker(content: &str) -> Option<usize> {
+    comments(content).find_map(|comment| {
+        content[comment.body..comment.body_end]
+            .find(TODO_MARKER)
+            .map(|found| comment.body + found)
+    })
+}
+
+/// What a reader of the file sees: the text with every HTML comment taken
+/// out.
+///
+/// A section is written when it has text a reader of the file would read. The
+/// comment under its heading says what to write there, and is deleted in the
+/// same edit that writes the text, so a section with only its comment is one
+/// nobody has written yet.
+pub fn without_comments(content: &str) -> String {
+    let mut text = String::with_capacity(content.len());
     let mut rest = 0;
-    while let Some(open) = content[rest..].find("<!--") {
-        let body = rest + open + 4;
-        let (end, next) = match content[body..].find("-->") {
+    for comment in comments(content) {
+        text.push_str(&content[rest..comment.start]);
+        rest = comment.after;
+    }
+    text.push_str(&content[rest..]);
+    text
+}
+
+/// One HTML comment: where it starts in the text, where its body ends, and
+/// where the text after it resumes.
+struct Comment {
+    start: usize,
+    body: usize,
+    body_end: usize,
+    after: usize,
+}
+
+/// The HTML comments, in the order they appear. One that is never closed runs
+/// to the end of the file.
+fn comments(content: &str) -> impl Iterator<Item = Comment> + '_ {
+    let mut rest = 0;
+    std::iter::from_fn(move || {
+        let start = rest + content[rest..].find("<!--")?;
+        let body = start + 4;
+        let (body_end, after) = match content[body..].find("-->") {
             Some(close) => (body + close, body + close + 3),
             None => (content.len(), content.len()),
         };
-        if let Some(found) = content[body..end].find(TODO_MARKER) {
-            return Some(body + found);
-        }
-        rest = next;
-    }
-    None
+        rest = after;
+        Some(Comment {
+            start,
+            body,
+            body_end,
+            after,
+        })
+    })
 }
 
 /// The `## ` heading above `at`, or `None` when there is none above it.

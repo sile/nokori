@@ -109,6 +109,12 @@ been run: `close` makes the checks itself, and a file moved without a
 the close is where `## Outcome` is written and the point of a check is to be
 run before that.
 
+Which is why the run after the outcome is written is the last one worth
+making, and says so: with `## Outcome` in place there is nothing a `check`
+would find that the `close` would not, and the close is the next step anyway.
+Before that, the run is the ordinary one -- the sections are written and the
+outcome is not, and the close would refuse the file.
+
 
 Closing
 =======

@@ -7,9 +7,21 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::command_close::check_outcome;
 use crate::links::{is_external, links, target_path};
 use crate::marker::{check_hint, find_marker, marker_message, section_of};
 use crate::templates::{CLOSED_DIR, OPEN_DIR, OUTCOME_SECTION};
+
+/// What a check that found nothing to report saw about the file: whether the
+/// one section the close writes is written.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CheckReport {
+    /// Whether `## Outcome` has a section with text in it and no comment left.
+    /// An item is *expected* to be without one while it is open, so this is
+    /// not a finding -- it tells the run that finds nothing left to write
+    /// which of the two files it has.
+    pub outcome_written: bool,
+}
 
 /// An item as the edge found it: the text, and the one question about the path
 /// that the core cannot answer without the file system.
@@ -43,7 +55,13 @@ pub struct ItemSource<'a> {
 /// going depends on how it is spelled, and a file being written is allowed to
 /// be unfinished in ways the move would settle, so what is reported is what is
 /// wrong now.
-pub fn check_item(source: ItemSource<'_>) -> Result<(), String> {
+///
+/// The answer says whether `## Outcome` is written, which is not a finding:
+/// an empty one is the normal state of an open item, so it is not reported.
+/// What it is for is the run that finds nothing left to write, where it is the
+/// difference between a file with the close still to come and one that is
+/// ready for the close.
+pub fn check_item(source: ItemSource<'_>) -> Result<CheckReport, String> {
     let file = source.file;
     if !source.is_file {
         return Err(format!(
@@ -70,7 +88,16 @@ for it.{hint}"
 
     let content = source.content;
     check_markers_outside_outcome(file, content)?;
-    check_links_now(source)
+    check_links_now(source)?;
+
+    // Not a finding, and not this command's question to report: the outcome is
+    // the one section the checks above leave out, so a file they pass may
+    // still be one the close would refuse. Asking the close's own question is
+    // what keeps the two from disagreeing about what an item with nothing
+    // left to write is.
+    Ok(CheckReport {
+        outcome_written: check_outcome(file, content).is_ok(),
+    })
 }
 
 /// The half of the marker check that is about a file still being written: the

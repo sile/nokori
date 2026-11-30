@@ -351,7 +351,7 @@ fn run_check(mut args: noargs::RawArgs) -> noargs::Result<()> {
         false => None,
     };
     let exists = |p: &Path| p.exists();
-    nokori::check_item(nokori::ItemSource {
+    let report = nokori::check_item(nokori::ItemSource {
         file: &file,
         is_file: content.is_some(),
         content: content.as_deref().unwrap_or(""),
@@ -365,6 +365,19 @@ fn run_check(mut args: noargs::RawArgs) -> noargs::Result<()> {
     println!("says what happened:");
     println!();
     println!("  nokori close {file}");
+
+    // Only on the run where the outcome is already there, which is the run
+    // just before the close. Said any earlier it would be printed to somebody
+    // who is still going to rewrite a section, and a sentence that arrives
+    // before it is true is a sentence the reader learns to skip.
+    if report.outcome_written {
+        println!();
+        println!(
+            "The outcome is written, so this is the last time `check` is needed:\n\
+             `close` makes the same checks, and running this one first says nothing\n\
+             that it would not."
+        );
+    }
 
     Ok(())
 }

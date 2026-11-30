@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use crate::command_check::check_marker;
 use crate::item::link_name;
 use crate::links::{Link, is_external, links, normalize, target_path};
-use crate::marker::{close_hint, marker_message};
+use crate::marker::{close_hint, marker_message, without_comments};
 use crate::model::Item;
 use crate::templates::{BACKLOG_DIR, CLOSED_DIR, OPEN_DIR, OUTCOME_SECTION};
 
@@ -181,7 +181,18 @@ fn check_markers(file: &str, content: &str) -> Result<(), String> {
 
 /// The half of `check_filled_in` that only `close` makes: the section that
 /// records how the item settled has to be there, and has to say something.
-fn check_outcome(file: &str, content: &str) -> Result<(), String> {
+///
+/// The comment under it counts as nothing, even though `check_markers` would
+/// refuse it as a marker like any other. The two say the same thing in the
+/// same case, and a file is ready to close when both are past.
+///
+/// `check` asks it too, but not to refuse anything: a file `check` finds
+/// nothing to report in is one where the close is the next step only when
+/// this passes, and the two runs have to agree on what that means. That is
+/// why the comment is ignored here and not only in `close`'s marker check --
+/// `check` skips the marker in this section, so the answer has to be the same
+/// one the marker check would give.
+pub(crate) fn check_outcome(file: &str, content: &str) -> Result<(), String> {
     let outcome = content
         .lines()
         .position(|line| line.trim_end() == OUTCOME_SECTION);
@@ -197,7 +208,10 @@ what happened, and commit the file."
         .skip(start + 1)
         .collect::<Vec<_>>()
         .join("\n");
-    if body.trim().is_empty() {
+    // The comment under the heading is the template's, left for the writer to
+    // delete when the section is written, so a section that has only that is
+    // one nobody has written yet.
+    if without_comments(&body).trim().is_empty() {
         return Err(format!(
             r"`{OUTCOME_SECTION}` in `{file}` is empty, and closing records the outcome
 there. Say what actually happened and name the change that settled the item

@@ -107,7 +107,8 @@ Running it is not a step in the flow, and `close` does not want it to have
 been run: `close` makes the checks itself, and a file moved without a
 `check` is closed the same way. The two differ in what they leave out, since
 the close is where `## Outcome` is written and the point of a check is to be
-run before that.
+run before that -- which is what leaves the run after the outcome is written
+with nothing of its own to say, and makes the close the step after it.
 
 
 Closing

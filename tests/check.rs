@@ -84,6 +84,48 @@ fn check_does_not_report_the_outcome_comment() {
     std::fs::remove_dir_all(&dir).expect("failed to clean up");
 }
 
+/// The same as `WRITTEN`, with the outcome in it: this is the file the close
+/// is the next step for, and the one the run says the check was the last one
+/// needed of.
+const WRITTEN_WITH_OUTCOME: &str = "# Bug: empty input panics\n\n## Summary\n\nIt panics.\n\n\
+                                  ## Outcome\n\nIt was a missing guard, fixed in `abc1234`.\n";
+
+#[test]
+fn check_says_the_close_is_next_once_the_outcome_is_written() {
+    let (dir, item) = repo_with_item("outcome-written", WRITTEN_WITH_OUTCOME);
+
+    let output = nokori(&dir, &["check", &item]);
+    assert!(output.status.success(), "{output:?}");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        stdout.contains("this is the last time `check` is needed"),
+        "the run before the close should say so: {stdout}"
+    );
+    assert!(stdout.contains("nokori close"), "{stdout}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn check_does_not_say_the_close_is_next_before_the_outcome_is_written() {
+    // The sentence would be false here: the close would refuse the file. It is
+    // also the run that comes first, and one printed too early is one the
+    // reader learns to skip.
+    let (dir, item) = repo_with_item("outcome-empty", WRITTEN);
+
+    let output = nokori(&dir, &["check", &item]);
+    assert!(output.status.success(), "{output:?}");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        !stdout.contains("this is the last time `check` is needed"),
+        "there is still the outcome to write: {stdout}"
+    );
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
 #[test]
 fn check_reports_a_todo_and_names_the_section() {
     let body =

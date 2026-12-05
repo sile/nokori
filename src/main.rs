@@ -329,14 +329,15 @@ nokori, `nokori --version` here will say which one this run is.",
 }
 
 fn run_check(mut args: noargs::RawArgs) -> noargs::Result<()> {
-    // Any number of items, in the order given. The name says `[<FILE>]...` for
-    // the help text; a missing first one is not an error, since the run without
-    // one is the run that checks every open item.
-    let file_arg = noargs::arg("[<FILE>]...").doc(
+    // Any number of items, in the order given. The name says `[ITEM]...` for
+    // the help text, as `noargs` spells zero or more; a missing first one is
+    // not an error, since the run without one is the run that checks every
+    // open item.
+    let item_arg = noargs::arg("[ITEM]...").doc(
         "Items to check, given as their paths. With none, every item in `backlog/open/` is checked.",
     );
     let mut files = Vec::<PathBuf>::new();
-    while let Some(file) = file_arg
+    while let Some(file) = item_arg
         .take(&mut args)
         .present_and_then(|a| a.value().parse())?
     {
@@ -353,7 +354,7 @@ fn run_check(mut args: noargs::RawArgs) -> noargs::Result<()> {
     // were not the ones it was handed.
     if files.is_empty() {
         println!(
-            "No item was given, so every item in `{}` is checked.",
+            "No item was given, so every item in `{}/` is checked.",
             nokori::OPEN_DIR
         );
         files = open_item_files()?;
@@ -433,7 +434,7 @@ fn check_one(file: &Path) -> noargs::Result<()> {
 }
 
 fn run_close(mut args: noargs::RawArgs) -> noargs::Result<()> {
-    let file: String = noargs::arg("<FILE>")
+    let file: String = noargs::arg("<ITEM>")
         .doc("Item to close, given as its path")
         .example("backlog/open/20250101-bug-panic-on-empty-input.md")
         .take(&mut args)
@@ -528,10 +529,11 @@ fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
         )
         .take(&mut args)
         .is_present();
-    // Any number of items, in the order given. The name says `[<ITEM>]...` for
-    // the help text; a missing first one is not an error, since the run without
-    // one is the run that walks every open item.
-    let item_arg = noargs::arg("[<ITEM>]...").doc(
+    // Any number of items, in the order given. The name says `[ITEM]...` for
+    // the help text, as `noargs` spells zero or more; a missing first one is
+    // not an error, since the run without one is the run that walks every open
+    // item.
+    let item_arg = noargs::arg("[ITEM]...").doc(
         "Items to start from, given as their paths. With none, every item in `backlog/open/` is walked.",
     );
     let mut files = Vec::<PathBuf>::new();
@@ -680,7 +682,7 @@ fn item_from(path: &Path, name: &str, content: &str) -> nokori::Item {
 }
 
 fn run_explain(mut args: noargs::RawArgs) -> noargs::Result<()> {
-    let topic = noargs::arg("[<TOPIC>]")
+    let topic = noargs::arg("[TOPIC]")
         .doc("Topic to explain (`overview`, `kinds`, `flow`, `references`, or `feedback`)")
         .example("kinds")
         .take(&mut args)

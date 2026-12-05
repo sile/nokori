@@ -35,7 +35,11 @@ fn every_command_answers_help() {
         &["feedback", "--help"],
     ] {
         let stdout = help(args);
-        assert!(!stdout.is_empty(), "`nokori {}` printed nothing", args.join(" "));
+        assert!(
+            !stdout.is_empty(),
+            "`nokori {}` printed nothing",
+            args.join(" ")
+        );
     }
 }
 

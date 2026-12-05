@@ -33,9 +33,14 @@ whether to do it should have been answered before the file was created.
 
 Write one when the work spans several items, when one piece has to wait for
 another, when it will be picked up and put down more than once, or when it is
-large enough that losing track of the steps is a real risk. It is also where
-implementation detail too small for an RFC goes, so that the RFC can stay a
-proposal about shape.
+large enough that losing track of the steps is a real risk.
+
+It is also where implementation detail too small for an RFC goes, so that the
+RFC can stay a proposal about shape.
+
+Work done to answer a question by trying something is a plan as well: the
+first step is the experiment, and the Outcome records what was learned,
+whether the steps ran or the answer was no.
 
 Sections: Goal, Steps, Notes (optional).
 
@@ -62,7 +67,8 @@ reproducing it. Feedback says what the program does, and what the person
 thought of it. Nothing is reproduced, so the response is to change what the
 program does, or to decline and say why.
 
-Sections: Feedback.
+An idea not yet worth doing is an ordinary item that happens to be idle, and
+it closes like any other.
 
 A `feedback` is usually written with `nokori feedback`, which takes the words
 from the person who said them and writes the item into the repository they
@@ -71,6 +77,8 @@ title line the template has: it is run by somebody who already knows what the
 item is about, while `nokori feedback` has only the words and starts the file
 with them. The reporter's side of that command -- where the words come from,
 what the run writes -- is `nokori explain feedback`.
+
+Sections: Feedback.
 
 
 review
@@ -139,17 +147,3 @@ a piece of work whose steps are the writer's own is a plan.
 
 Every kind is closed the same way, and the kind does not change while the item
 is open. If the kind was wrong, the file is deleted and created again.
-
-
-Kinds that are not there
-========================
-
-There is no `spike` kind. A spike is a question asked by trying something, and
-separating it from `plan` would need a rule that says which of the two an item
-is -- a rule applied afresh each time, before doing the work that would tell
-you the answer. A plan whose first step is an experiment says so in its steps,
-and its Outcome records what was learned whether the steps ran or the answer
-was no.
-
-There is no `memo` kind either. A note that never closes is still an item; an
-idea not yet worth doing is an ordinary item that happens to be idle.

@@ -354,7 +354,7 @@ fn run_check(mut args: noargs::RawArgs) -> noargs::Result<()> {
     // were not the ones it was handed.
     if files.is_empty() {
         println!(
-            "No item was given, so every item in `{}` is checked.",
+            "No item was given, so every item in `{}/` is checked.",
             nokori::OPEN_DIR
         );
         files = open_item_files()?;

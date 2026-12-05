@@ -258,7 +258,7 @@ fn check_with_no_file_checks_every_open_item() {
     // The line that says which question was answered, and one `close` per
     // item: the path is handed over rather than typed again.
     assert!(
-        stdout.contains("every item in `backlog/open` is checked"),
+        stdout.contains("every item in `backlog/open/` is checked"),
         "{stdout}"
     );
     assert_eq!(
@@ -381,7 +381,7 @@ fn check_with_no_file_stops_at_the_first_unwritten_item() {
     // The item named is the first one with something left to write, and the
     // one after it is never reached.
     assert!(
-        stdout.contains("every item in `backlog/open` is checked"),
+        stdout.contains("every item in `backlog/open/` is checked"),
         "{stdout}"
     );
     assert!(stderr.contains("also-unwritten"), "{stderr}");

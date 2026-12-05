@@ -37,11 +37,9 @@ large enough that losing track of the steps is a real risk. It is also where
 implementation detail too small for an RFC goes, so that the RFC can stay a
 proposal about shape.
 
-A spike is a plan too, and keeping the two apart would need a rule that says
-which of them an item is -- applied afresh each time, before the work that
-would tell you the answer. A plan whose first step is an experiment says so in
-its steps, and its Outcome records what was learned whether the steps ran or
-the answer was no.
+Work done to answer a question by trying something is a plan as well: the
+first step is the experiment, and the Outcome records what was learned,
+whether the steps ran or the answer was no.
 
 Sections: Goal, Steps, Notes (optional).
 

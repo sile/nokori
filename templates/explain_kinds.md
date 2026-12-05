@@ -37,6 +37,12 @@ large enough that losing track of the steps is a real risk. It is also where
 implementation detail too small for an RFC goes, so that the RFC can stay a
 proposal about shape.
 
+A spike is a plan too, and keeping the two apart would need a rule that says
+which of them an item is -- applied afresh each time, before the work that
+would tell you the answer. A plan whose first step is an experiment says so in
+its steps, and its Outcome records what was learned whether the steps ran or
+the answer was no.
+
 Sections: Goal, Steps, Notes (optional).
 
 
@@ -61,6 +67,9 @@ did something other than what it says it does, and the report is checked by
 reproducing it. Feedback says what the program does, and what the person
 thought of it. Nothing is reproduced, so the response is to change what the
 program does, or to decline and say why.
+
+An idea not yet worth doing is an ordinary item that happens to be idle, and
+it closes like any other.
 
 Sections: Feedback.
 
@@ -139,17 +148,3 @@ a piece of work whose steps are the writer's own is a plan.
 
 Every kind is closed the same way, and the kind does not change while the item
 is open. If the kind was wrong, the file is deleted and created again.
-
-
-Kinds that are not there
-========================
-
-There is no `spike` kind. A spike is a question asked by trying something, and
-separating it from `plan` would need a rule that says which of the two an item
-is -- a rule applied afresh each time, before doing the work that would tell
-you the answer. A plan whose first step is an experiment says so in its steps,
-and its Outcome records what was learned whether the steps ran or the answer
-was no.
-
-There is no `memo` kind either. A note that never closes is still an item; an
-idea not yet worth doing is an ordinary item that happens to be idle.

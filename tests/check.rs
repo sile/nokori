@@ -271,6 +271,92 @@ fn check_with_no_file_checks_every_open_item() {
 }
 
 #[test]
+fn check_takes_several_files() {
+    // The run with no file is the same list as this one, filled in by the
+    // command, so taking several is the shape the command already had rather
+    // than a second one beside it.
+    let (dir, item) = repo_with_item("several", WRITTEN);
+    std::fs::write(
+        dir.join("backlog/open/20250101-bug-also-written.md"),
+        "# Bug: y\n\n## Summary\n\nIt does not.\n\n## Outcome\n\n",
+    )
+    .expect("failed to write the second item");
+
+    let output = nokori(
+        &dir,
+        &["check", &item, "backlog/open/20250101-bug-also-written.md"],
+    );
+    assert!(output.status.success(), "{output:?}");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    // One `close` per path, in the order given rather than in path order, and
+    // the line the no-file run starts with is not there: nothing stood in for
+    // the paths.
+    assert_eq!(
+        stdout.matches("nokori close backlog/open/").count(),
+        2,
+        "{stdout}"
+    );
+    assert!(
+        !stdout.contains("No item was given"),
+        "paths were given: {stdout}"
+    );
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn check_with_several_files_stops_at_the_first_unwritten_one() {
+    // The same rule as the no-file run, on a list the user chose: the reason
+    // for stopping is the exit status, which does not care where the list came
+    // from.
+    let (dir, item) = repo_with_item("several-unwritten", WRITTEN);
+    std::fs::write(
+        dir.join("backlog/open/20250101-bug-unwritten.md"),
+        "# Bug: y\n\n## Summary\n\n<!-- NOKORI_TODO: x -->\n\n## Outcome\n\n",
+    )
+    .expect("failed to write the second item");
+
+    let output = nokori(
+        &dir,
+        &["check", &item, "backlog/open/20250101-bug-unwritten.md"],
+    );
+    assert!(!output.status.success(), "check should have failed");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    // The written item came first, so it was reported; the unwritten one came
+    // second and ended the run.
+    assert!(stdout.contains("is written"), "{stdout}");
+    assert!(stderr.contains("unwritten"), "{stderr}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn check_does_not_reach_the_file_after_the_unwritten_one() {
+    // Given in the other order, the unwritten one comes first and the written
+    // one is never read: a name typed twice is not a reason to keep going.
+    let (dir, item) = repo_with_item("several-stop", WRITTEN);
+    std::fs::write(
+        dir.join("backlog/open/20250101-bug-unwritten.md"),
+        "# Bug: y\n\n## Summary\n\n<!-- NOKORI_TODO: x -->\n\n## Outcome\n\n",
+    )
+    .expect("failed to write the second item");
+
+    let output = nokori(
+        &dir,
+        &["check", "backlog/open/20250101-bug-unwritten.md", &item],
+    );
+    assert!(!output.status.success(), "check should have failed");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("is written"), "{stdout}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
 fn check_with_no_file_stops_at_the_first_unwritten_item() {
     // The exit status has to be readable by a script, and a run that named the
     // unwritten items and still exited zero would not be. The item that is

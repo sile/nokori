@@ -83,19 +83,24 @@ Checking what is written
 ========================
 
 ```shell
+nokori check backlog/open/<file> [backlog/open/<file>]...
 nokori check                    # every item in backlog/open/
-nokori check backlog/open/<file> # the item given
 ```
 
 Says whether the work is written down: a `NOKORI_TODO:` comment left in the
 file stops it, and so does a link that does not resolve. Nothing else does.
 
-With no file it checks every open item, saying so first, and stops at the
-first one with something left to write. Stopping is what keeps the exit
-status readable: an item that is written is not a reason to stop, so a
-backlog of written items prints one `close` per item and ends, while a run
-that meets an unfinished item at any point prints that item's message and
-exits non-zero.
+The files are checked in the order given, and the run stops at the first one
+with something left to write. Stopping is what keeps the exit status
+readable: an item that is written is not a reason to stop, so a list of
+written items prints one `close` per item and ends, while a run that meets an
+unfinished item at any point prints that item's message and exits non-zero.
+
+With no file it checks every open item, which is the same run with the paths
+of `backlog/open/`, in path order, filled in by the command. It says so
+first, so the list it used is not guessed at, and then continues exactly as
+the run that was given those paths. The one form is a shorthand for the
+other, rather than a second rule.
 
 It leaves out the sections only the close writes. `## Outcome` is *expected*
 to be empty while the item is open, and its comment stays in place for the

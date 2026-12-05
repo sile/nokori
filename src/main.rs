@@ -329,50 +329,51 @@ nokori, `nokori --version` here will say which one this run is.",
 }
 
 fn run_check(mut args: noargs::RawArgs) -> noargs::Result<()> {
-    let file: Option<String> = noargs::arg("[<FILE>]")
-        .doc(
-            "Item to check, given as its path. With none, every item in `backlog/open/` is checked.",
-        )
+    // Any number of items, in the order given. The name says `[<FILE>]...` for
+    // the help text; a missing first one is not an error, since the run without
+    // one is the run that checks every open item.
+    let file_arg = noargs::arg("[<FILE>]...").doc(
+        "Items to check, given as their paths. With none, every item in `backlog/open/` is checked.",
+    );
+    let mut files = Vec::<String>::new();
+    while let Some(file) = file_arg
         .take(&mut args)
-        .present_and_then(|a| a.value().parse())?;
+        .present_and_then(|a| a.value().parse())?
+    {
+        files.push(file);
+    }
 
     if let Some(help) = args.finish()? {
         print!("{help}");
         return Ok(());
     }
 
-    match file {
-        Some(file) => check_one(&file),
-        None => check_every_open_item(),
-    }
-}
-
-/// Checks every item in `backlog/open/`, in path order, and stops at the first
-/// one with something left to write.
-///
-/// Stopping is what keeps the exit status meaningful: an item is either
-/// written or it is not, and a run that named the unwritten ones and still
-/// exited zero would be a status a script could not read. An item that *is*
-/// written is not a reason to stop, so a backlog of written items prints one
-/// `close` per item and ends.
-fn check_every_open_item() -> noargs::Result<()> {
-    println!(
-        "No item was given, so every item in `{}` is checked.",
-        nokori::OPEN_DIR
-    );
-
-    let files = open_item_files()?;
+    // No argument is the same run with the open items as the list, so it is one
+    // loop either way. The run says which items it answered for, since those
+    // were not the ones it was handed.
     if files.is_empty() {
-        eprintln!(
-            "No item is open: `{}/` has nothing in it but its README.",
+        println!(
+            "No item was given, so every item in `{}` is checked.",
             nokori::OPEN_DIR
         );
-        return Ok(());
+        files = open_item_files()?;
+        if files.is_empty() {
+            eprintln!(
+                "No item is open: `{}/` has nothing in it but its README.",
+                nokori::OPEN_DIR
+            );
+            return Ok(());
+        }
+        // The line above is the run speaking, so the first item follows it
+        // directly; the blank line keeps the two apart.
+        println!();
     }
 
-    // The line above is the run speaking, so the first item follows it directly;
-    // the blank line keeps the two apart.
-    println!();
+    // Stops at the first item with something left to write. Stopping is what
+    // keeps the exit status meaningful: an item is either written or it is not,
+    // and a run that named the unwritten ones and still exited zero would be a
+    // status a script could not read. An item that *is* written is not a reason
+    // to stop, so a list of written items prints one `close` per item and ends.
     for (i, file) in files.iter().enumerate() {
         if i > 0 {
             println!();

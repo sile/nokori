@@ -215,8 +215,9 @@ line between:
 nokori tree backlog/open/a.md backlog/open/b.md
 ```
 
-Given none, every item in `backlog/open/` is walked, in path order, and the
-run says so on its first line before the trees:
+Given none, every item in `backlog/open/` is walked, in path order: the same
+run with those paths filled in by the command. It says so on its first line
+before the trees, since the list it used was not the one it was handed:
 
 ```shell
 nokori tree

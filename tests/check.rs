@@ -240,6 +240,173 @@ fn check_allows_a_link_into_open() {
 }
 
 #[test]
+fn check_with_no_file_checks_every_open_item() {
+    // A writer who has just edited a file in `backlog/open/` has a
+    // date-prefixed name nobody types from memory, so the run without an
+    // argument is the one they make.
+    let (dir, _) = repo_with_item("every-written", WRITTEN);
+    std::fs::write(
+        dir.join("backlog/open/20250101-bug-also-written.md"),
+        "# Bug: y\n\n## Summary\n\nIt does not.\n\n## Outcome\n\n",
+    )
+    .expect("failed to write the second item");
+
+    let output = nokori(&dir, &["check"]);
+    assert!(output.status.success(), "{output:?}");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    // The line that says which question was answered, and one `close` per
+    // item: the path is handed over rather than typed again.
+    assert!(
+        stdout.contains("every item in `backlog/open` is checked"),
+        "{stdout}"
+    );
+    assert_eq!(
+        stdout.matches("nokori close backlog/open/").count(),
+        2,
+        "{stdout}"
+    );
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn check_takes_several_files() {
+    // The run with no file is the same list as this one, filled in by the
+    // command, so taking several is the shape the command already had rather
+    // than a second one beside it.
+    let (dir, item) = repo_with_item("several", WRITTEN);
+    std::fs::write(
+        dir.join("backlog/open/20250101-bug-also-written.md"),
+        "# Bug: y\n\n## Summary\n\nIt does not.\n\n## Outcome\n\n",
+    )
+    .expect("failed to write the second item");
+
+    let output = nokori(
+        &dir,
+        &["check", &item, "backlog/open/20250101-bug-also-written.md"],
+    );
+    assert!(output.status.success(), "{output:?}");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    // One `close` per path, in the order given rather than in path order, and
+    // the line the no-file run starts with is not there: nothing stood in for
+    // the paths.
+    assert_eq!(
+        stdout.matches("nokori close backlog/open/").count(),
+        2,
+        "{stdout}"
+    );
+    assert!(
+        !stdout.contains("No item was given"),
+        "paths were given: {stdout}"
+    );
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn check_with_several_files_stops_at_the_first_unwritten_one() {
+    // The same rule as the no-file run, on a list the user chose: the reason
+    // for stopping is the exit status, which does not care where the list came
+    // from.
+    let (dir, item) = repo_with_item("several-unwritten", WRITTEN);
+    std::fs::write(
+        dir.join("backlog/open/20250101-bug-unwritten.md"),
+        "# Bug: y\n\n## Summary\n\n<!-- NOKORI_TODO: x -->\n\n## Outcome\n\n",
+    )
+    .expect("failed to write the second item");
+
+    let output = nokori(
+        &dir,
+        &["check", &item, "backlog/open/20250101-bug-unwritten.md"],
+    );
+    assert!(!output.status.success(), "check should have failed");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    // The written item came first, so it was reported; the unwritten one came
+    // second and ended the run.
+    assert!(stdout.contains("is written"), "{stdout}");
+    assert!(stderr.contains("unwritten"), "{stderr}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn check_does_not_reach_the_file_after_the_unwritten_one() {
+    // Given in the other order, the unwritten one comes first and the written
+    // one is never read: a name typed twice is not a reason to keep going.
+    let (dir, item) = repo_with_item("several-stop", WRITTEN);
+    std::fs::write(
+        dir.join("backlog/open/20250101-bug-unwritten.md"),
+        "# Bug: y\n\n## Summary\n\n<!-- NOKORI_TODO: x -->\n\n## Outcome\n\n",
+    )
+    .expect("failed to write the second item");
+
+    let output = nokori(
+        &dir,
+        &["check", "backlog/open/20250101-bug-unwritten.md", &item],
+    );
+    assert!(!output.status.success(), "check should have failed");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("is written"), "{stdout}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn check_with_no_file_stops_at_the_first_unwritten_item() {
+    // The exit status has to be readable by a script, and a run that named the
+    // unwritten items and still exited zero would not be. The item that is
+    // written comes first in path order, so the run prints it and then stops.
+    let (dir, _) = repo_with_item(
+        "every-unwritten",
+        "# Bug: x\n\n## Summary\n\n<!-- NOKORI_TODO: x -->\n\n## Outcome\n\n",
+    );
+    // `20250101-…-also-unwritten` sorts first, so the run meets an unwritten
+    // item at once and stops there, without reaching `half-written`.
+    std::fs::write(
+        dir.join("backlog/open/20250101-bug-also-unwritten.md"),
+        "# Bug: y\n\n## Summary\n\n<!-- NOKORI_TODO: x -->\n\n## Outcome\n\n",
+    )
+    .expect("failed to write the second item");
+
+    let output = nokori(&dir, &["check"]);
+    assert!(!output.status.success(), "check should have failed");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    // The item named is the first one with something left to write, and the
+    // one after it is never reached.
+    assert!(
+        stdout.contains("every item in `backlog/open` is checked"),
+        "{stdout}"
+    );
+    assert!(stderr.contains("also-unwritten"), "{stderr}");
+    assert!(!stderr.contains("half-written"), "{stderr}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn check_with_no_file_and_nothing_open_is_not_an_error() {
+    // The `tree` run with no item is not an error either: a backlog with
+    // nothing open is a backlog whose open items are all written.
+    let dir = temp_dir("every-empty");
+    assert!(nokori(&dir, &["init"]).status.success());
+
+    let output = nokori(&dir, &["check"]);
+    assert!(output.status.success(), "{output:?}");
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("No item is open"), "{stderr}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
 fn check_refuses_a_path_outside_open() {
     let (dir, item) = repo_with_item("outside", WRITTEN);
 

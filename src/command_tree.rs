@@ -55,27 +55,29 @@ pub struct Tree {
 impl Tree {
     /// Builds the walk from `file` over `items`, which is every item the edge
     /// read, keyed by [`Item::path`], following the direction asked for.
-    pub fn new(file: &str, items: &[Item], direction: Direction) -> Result<Self, String> {
+    pub fn new(file: &Path, items: &[Item], direction: Direction) -> Result<Self, String> {
         Self::of(&[file], items, direction)
     }
 
     /// Builds one walk per file in `files`, in the order given, each separated
     /// from the next by a blank line.
-    pub fn of(files: &[&str], items: &[Item], direction: Direction) -> Result<Self, String> {
+    pub fn of(files: &[&Path], items: &[Item], direction: Direction) -> Result<Self, String> {
         let mut roots = Vec::with_capacity(files.len());
         for file in files {
-            let path = normalize(Path::new(file));
+            let path = normalize(file);
             if !is_item_path(&path) {
                 return Err(format!(
-                    r"`{file}` is not an item. `tree` walks the links between items, so it starts
+                    r"`{}` is not an item. `tree` walks the links between items, so it starts
 from one in `{OPEN_DIR}/` or `{CLOSED_DIR}/`. Run `nokori explain overview` for what an item
-is."
+is.",
+                    file.display()
                 ));
             }
             let Some(item) = items.iter().find(|item| item.path == path) else {
                 return Err(format!(
-                    r"`{file}` is not an item. Nothing under `{OPEN_DIR}/` or `{CLOSED_DIR}/` has that
-name. Pass the path of a file in one of them."
+                    r"`{}` is not an item. Nothing under `{OPEN_DIR}/` or `{CLOSED_DIR}/` has that
+name. Pass the path of a file in one of them.",
+                    file.display()
                 ));
             };
             roots.push(item);

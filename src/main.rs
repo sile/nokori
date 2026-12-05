@@ -329,28 +329,78 @@ nokori, `nokori --version` here will say which one this run is.",
 }
 
 fn run_check(mut args: noargs::RawArgs) -> noargs::Result<()> {
-    let file: String = noargs::arg("<FILE>")
-        .doc("Item to check, given as its path")
-        .example("backlog/open/20250101-bug-panic-on-empty-input.md")
+    // Any number of items, in the order given. The name says `[<FILE>]...` for
+    // the help text; a missing first one is not an error, since the run without
+    // one is the run that checks every open item.
+    let file_arg = noargs::arg("[<FILE>]...").doc(
+        "Items to check, given as their paths. With none, every item in `backlog/open/` is checked.",
+    );
+    let mut files = Vec::<PathBuf>::new();
+    while let Some(file) = file_arg
         .take(&mut args)
-        .then(|a| a.value().parse())?;
+        .present_and_then(|a| a.value().parse())?
+    {
+        files.push(file);
+    }
 
     if let Some(help) = args.finish()? {
         print!("{help}");
         return Ok(());
     }
 
-    let path = Path::new(&file);
+    // No argument is the same run with the open items as the list, so it is one
+    // loop either way. The run says which items it answered for, since those
+    // were not the ones it was handed.
+    if files.is_empty() {
+        println!(
+            "No item was given, so every item in `{}` is checked.",
+            nokori::OPEN_DIR
+        );
+        files = open_item_files()?;
+        if files.is_empty() {
+            eprintln!(
+                "No item is open: `{}/` has nothing in it but its README.",
+                nokori::OPEN_DIR
+            );
+            return Ok(());
+        }
+        // The line above is the run speaking, so the first item follows it
+        // directly; the blank line keeps the two apart.
+        println!();
+    }
+
+    // Stops at the first item with something left to write. Stopping is what
+    // keeps the exit status meaningful: an item is either written or it is not,
+    // and a run that named the unwritten ones and still exited zero would be a
+    // status a script could not read. An item that *is* written is not a reason
+    // to stop, so a list of written items prints one `close` per item and ends.
+    for (i, file) in files.iter().enumerate() {
+        if i > 0 {
+            println!();
+        }
+        check_one(file)?;
+    }
+    Ok(())
+}
+
+/// Checks one item and prints what it says: what is left to write, or the
+/// `close` that the file is ready for.
+fn check_one(file: &Path) -> noargs::Result<()> {
     // The text is read only for a file, since a path that is not one is
     // refused before its content would be used, and reading it would only
     // replace the core's message with an I/O error.
-    let content = match path.is_file() {
+    let content = match file.is_file() {
         true => Some(
-            std::fs::read_to_string(path).map_err(|e| format!("failed to read `{file}`: {e}"))?,
+            std::fs::read_to_string(file)
+                .map_err(|e| format!("failed to read `{}`: {e}", file.display()))?,
         ),
         false => None,
     };
     let exists = |p: &Path| p.exists();
+    // The core reports the file by name, so it is handed the path as text.
+    // Nothing else reads it: what the core decides is done on the content and
+    // on the paths the links resolve to.
+    let file = file.to_string_lossy();
     let report = nokori::check_item(nokori::ItemSource {
         file: &file,
         is_file: content.is_some(),
@@ -484,7 +534,7 @@ fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
     let item_arg = noargs::arg("[<ITEM>]...").doc(
         "Items to start from, given as their paths. With none, every item in `backlog/open/` is walked.",
     );
-    let mut files = Vec::<String>::new();
+    let mut files = Vec::<PathBuf>::new();
     while let Some(file) = item_arg
         .take(&mut args)
         .present_and_then(|a| a.value().parse())?
@@ -498,10 +548,11 @@ fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
     }
 
     for file in &files {
-        if !Path::new(file).is_file() {
+        if !file.is_file() {
             return Err(format!(
-                r"`{file}` is not a file, so there is no item to walk from. Pass the item as a
+                r"`{}` is not a file, so there is no item to walk from. Pass the item as a
 path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
+                file.display(),
                 nokori::OPEN_DIR
             )
             .into());
@@ -515,8 +566,9 @@ path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
         nokori::Direction::Holds
     };
 
-    // No argument is the question about every open item, and the run says which
-    // items it answered for, since those were not the ones it was handed.
+    // No argument is the same run with the open items as the list, so it is one
+    // walk either way. The run says which items it answered for, since those
+    // were not the ones it was handed.
     let defaulted = files.is_empty();
     if defaulted {
         println!("No item was given, so every open item is walked.");
@@ -533,7 +585,7 @@ path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
         println!();
     }
 
-    let refs: Vec<&str> = files.iter().map(String::as_str).collect();
+    let refs: Vec<&Path> = files.iter().map(PathBuf::as_path).collect();
     let tree = nokori::Tree::of(&refs, &items, direction)?;
 
     // Written in one go through a locked handle. A run with no argument walks
@@ -554,7 +606,7 @@ path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
 /// a run that walked them as roots too would print the whole backlog every time.
 /// A directory that is not there is a backlog with nothing open, not a reason
 /// to refuse the walk.
-fn open_item_files() -> Result<Vec<String>, String> {
+fn open_item_files() -> Result<Vec<PathBuf>, String> {
     let dir = nokori::OPEN_DIR;
     let entries = match std::fs::read_dir(dir) {
         Ok(entries) => entries,
@@ -565,10 +617,9 @@ fn open_item_files() -> Result<Vec<String>, String> {
     let mut files = Vec::new();
     for entry in entries {
         let entry = entry.map_err(|e| format!("failed to read `{dir}`: {e}"))?;
-        let name = entry.file_name().to_string_lossy().into_owned();
-        let path = Path::new(dir).join(&name);
+        let path = Path::new(dir).join(entry.file_name());
         if nokori::is_item_path(&nokori::normalize(&path)) {
-            files.push(path.to_string_lossy().into_owned());
+            files.push(path);
         }
     }
     files.sort();

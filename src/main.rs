@@ -562,8 +562,9 @@ path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
         nokori::Direction::Holds
     };
 
-    // No argument is the question about every open item, and the run says which
-    // items it answered for, since those were not the ones it was handed.
+    // No argument is the same run with the open items as the list, so it is one
+    // walk either way. The run says which items it answered for, since those
+    // were not the ones it was handed.
     let defaulted = files.is_empty();
     if defaulted {
         println!("No item was given, so every open item is walked.");

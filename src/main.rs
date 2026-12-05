@@ -329,17 +329,63 @@ nokori, `nokori --version` here will say which one this run is.",
 }
 
 fn run_check(mut args: noargs::RawArgs) -> noargs::Result<()> {
-    let file: String = noargs::arg("<FILE>")
-        .doc("Item to check, given as its path")
-        .example("backlog/open/20250101-bug-panic-on-empty-input.md")
+    let file: Option<String> = noargs::arg("[<FILE>]")
+        .doc(
+            "Item to check, given as its path. With none, every item in `backlog/open/` is checked.",
+        )
         .take(&mut args)
-        .then(|a| a.value().parse())?;
+        .present_and_then(|a| a.value().parse())?;
 
     if let Some(help) = args.finish()? {
         print!("{help}");
         return Ok(());
     }
 
+    match file {
+        Some(file) => check_one(&file),
+        None => check_every_open_item(),
+    }
+}
+
+/// Checks every item in `backlog/open/`, in path order, and stops at the first
+/// one with something left to write.
+///
+/// Stopping is what keeps the exit status meaningful: an item is either
+/// written or it is not, and a run that named the unwritten ones and still
+/// exited zero would be a status a script could not read. An item that *is*
+/// written is not a reason to stop, so a backlog of written items prints one
+/// `close` per item and ends.
+fn check_every_open_item() -> noargs::Result<()> {
+    println!(
+        "No item was given, so every item in `{}` is checked.",
+        nokori::OPEN_DIR
+    );
+
+    let files = open_item_files()?;
+    if files.is_empty() {
+        eprintln!(
+            "No item is open: `{}/` has nothing in it but its README.",
+            nokori::OPEN_DIR
+        );
+        return Ok(());
+    }
+
+    // The line above is the run speaking, so the first item follows it directly;
+    // the blank line keeps the two apart.
+    println!();
+    for (i, file) in files.iter().enumerate() {
+        if i > 0 {
+            println!();
+        }
+        check_one(file)?;
+    }
+    Ok(())
+}
+
+/// Checks one item and prints what it says: what is left to write, or the
+/// `close` that the file is ready for.
+fn check_one(file: &str) -> noargs::Result<()> {
+    let file = file.to_owned();
     let path = Path::new(&file);
     // The text is read only for a file, since a path that is not one is
     // refused before its content would be used, and reading it would only

@@ -2,9 +2,10 @@
 
 ## Summary
 
-`nokori tree --help` never returns. The same happens to any command whose
-help is asked for while a variadic positional argument is being collected.
-The smallest input is the command and the flag, with no item:
+`nokori tree --help` never returns. The cause is `run_tree` giving its
+`[<ITEM>]...` declaration an example: an example makes `take` answer present
+in help mode, and a loop that takes until absent then never stops. The
+smallest input is the command and the flag, with no item:
 `nokori tree --help`.
 
 ## Reproduction
@@ -58,28 +59,35 @@ so every call answers `Arg::Example`, which `is_present` calls present, which
 answer: `take` consumes nothing, and the help text is what is being built, so
 nothing in the loop ever changes.
 
-`tree` is the command that does this today, since it is the one that takes a
-variadic argument. The shape of the bug is not `tree`'s: any loop that takes
-the same declaration until it is absent repeats the same run in help mode.
+The loop is the right loop. Taking one declaration until it is absent is how
+a variadic argument is collected, and `tree` is the only command in this
+repository that loops. What is wrong is the declaration: a spec that a loop
+takes repeatedly must not carry an example, because in help mode an example
+is an answer that is always present.
 
 ## Expected behavior
 
 The contract is what `nokori tree --help` says it is: the run prints the help
-and returns. `Arg::take` documents the example value as one "used while
-generating help text", which is a value for the help to show rather than one
-for the run to loop on.
+and returns. `ArgSpec::example` documents its value as one "used while
+generating help text", and that is all it is worth here: a value for the help
+to show, not one for the run to loop on. `noargs`'s own `examples/arrays.rs`
+leaves the example off the variadic declaration for the same reason, and
+the help still reads well without it.
 
 ## Notes
 
-A loop is what has no natural end here; the fix does not have to change how
-`take` answers in help mode. Read the help before the loop, or bail out of it
-when `args.metadata().help_mode` is set -- either ends the run where the help
-is asked for rather than where the arguments run out.
+The fix is one line: drop `.example(...)` from the `[<ITEM>]...` declaration
+in `run_tree`. The declaration is then `Arg::None` in help mode, the loop
+never starts, and the help is built from what `take`s the flags.
 
-Where the fix goes is worth deciding before writing it. In `run_tree` it is
-one command, and the next variadic argument copies it; in `noargs` it is one
-rule for every loop that will ever be written against it, but it changes a
-crate this repository does not own.
+That leaves the help text with no example under `[<ITEM>]...`. The path in
+the example is already in the `doc` of the same declaration and in the error
+message for a missing file, so the help loses a line and nothing else.
+
+Reading the help before the loop, or bailing out when
+`args.metadata().help_mode` is set, would also end the run -- and would still
+hang the next variadic declaration somebody writes. The rule the fix should
+leave behind is the one about the spec, not one about the loop.
 
 Nothing else in this repository loops on a declaration, so `tree` is the only
 place to check after the fix.

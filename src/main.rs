@@ -481,11 +481,6 @@ fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
     // Any number of items, in the order given. The name says `[<ITEM>]...` for
     // the help text; a missing first one is not an error, since the run without
     // one is the run that walks every open item.
-    //
-    // No `.example` here, deliberately: in help mode a spec with an example
-    // answers present on every `take`, and the loop below takes until absent,
-    // so the help would never finish building. A spec the loop takes
-    // repeatedly must not carry an example.
     let item_arg = noargs::arg("[<ITEM>]...").doc(
         "Items to start from, given as their paths. With none, every item in `backlog/open/` is walked.",
     );

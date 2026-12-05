@@ -149,6 +149,13 @@ fn create_writes_the_review_template() {
     // are, and the section is where a name is added when somebody joins.
     assert!(content.contains("- author:"), "{content}");
     assert!(content.contains("(by "), "{content}");
+    // A review is opened before the first question has formed, so the comment
+    // has to say that an empty `Discussion` is a state the file may be in.
+    // Without it the writer reads the one instruction as "do both at once".
+    assert!(
+        content.contains("may be empty while the review is being read"),
+        "{content}"
+    );
     // The goal comes after the target, so a reader knows what is reviewed
     // before what it is being reviewed for.
     let target = content.find("## Target").expect("no target section");

@@ -128,8 +128,12 @@ this is a rule to keep rather than one it checks.
 A relation to another item goes in the entry where it matters, as a link. Run
 `nokori explain references` for the paths and the rule.
 
-Delete this comment once the exchange is here, and add a question as the
-review goes on. -->
+The section may be empty while the review is being read. A review is usually
+opened when the review starts, before any question has formed, and the
+questions arrive as the change is worked through -- so delete this comment
+when the file is opened, with nothing here yet, and add the first question
+when there is one. An open `Discussion` with no questions is a review that
+has not found anything yet, not a review that ended. -->
 
 ## Outcome
 

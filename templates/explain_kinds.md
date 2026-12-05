@@ -33,9 +33,10 @@ whether to do it should have been answered before the file was created.
 
 Write one when the work spans several items, when one piece has to wait for
 another, when it will be picked up and put down more than once, or when it is
-large enough that losing track of the steps is a real risk. It is also where
-implementation detail too small for an RFC goes, so that the RFC can stay a
-proposal about shape.
+large enough that losing track of the steps is a real risk.
+
+It is also where implementation detail too small for an RFC goes, so that the
+RFC can stay a proposal about shape.
 
 Work done to answer a question by trying something is a plan as well: the
 first step is the experiment, and the Outcome records what was learned,
@@ -69,8 +70,6 @@ program does, or to decline and say why.
 An idea not yet worth doing is an ordinary item that happens to be idle, and
 it closes like any other.
 
-Sections: Feedback.
-
 A `feedback` is usually written with `nokori feedback`, which takes the words
 from the person who said them and writes the item into the repository they
 belong to. `nokori create feedback` is the other way in, and it keeps the
@@ -78,6 +77,8 @@ title line the template has: it is run by somebody who already knows what the
 item is about, while `nokori feedback` has only the words and starts the file
 with them. The reporter's side of that command -- where the words come from,
 what the run writes -- is `nokori explain feedback`.
+
+Sections: Feedback.
 
 
 review

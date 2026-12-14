@@ -176,6 +176,54 @@ fn check_reports_a_todo_before_the_outcome_comment() {
     std::fs::remove_dir_all(&dir).expect("failed to clean up");
 }
 
+/// A `review` with everything written but `## Discussion`, which still has its
+/// comment. That is how every review looks when it is opened: the questions
+/// arrive as the change is read, and there may be none.
+fn review_with_the_discussion_comment(name: &str) -> (std::path::PathBuf, String) {
+    let dir = temp_dir(name);
+    assert!(nokori(&dir, &["init"]).status.success());
+    assert!(
+        nokori(&dir, &["create", "review", "empty-discussion"])
+            .status
+            .success()
+    );
+
+    let name = std::fs::read_dir(dir.join("backlog/open"))
+        .expect("failed to read the open dir")
+        .map(|e| e.expect("failed to read entry").file_name())
+        .map(|n| n.to_string_lossy().into_owned())
+        .find(|n| n != "README.md")
+        .expect("create made no item");
+    let item = format!("backlog/open/{name}");
+    let body = "# Review: x\n\n## Target\n\nThe change.\n\n## Goal\n\nDecide.\n\n\
+                ## Discussion\n\n<!-- NOKORI_TODO: the review itself. -->\n\n## Outcome\n\n";
+    std::fs::write(dir.join(&item), body).expect("failed to write item");
+    (dir, item)
+}
+
+#[test]
+fn check_says_an_empty_discussion_is_the_review_starting() {
+    // The section is empty on purpose until the first question, so the sentence
+    // for an unwritten section would be false. The comment is still reported --
+    // the file still has to be opened -- but for the reason it is there.
+    let (dir, item) = review_with_the_discussion_comment("review-discussion");
+
+    let output = nokori(&dir, &["check", &item]);
+    assert!(!output.status.success(), "check should have failed");
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("delete the comment when the file is opened"),
+        "the message should say what to do with it: {stderr}"
+    );
+    assert!(
+        !stderr.contains("so that section is not written yet"),
+        "an empty discussion is not an unwritten section: {stderr}"
+    );
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
 #[test]
 fn check_reports_a_link_that_does_not_resolve() {
     let body = "# Bug: x\n\n## Summary\n\nAnswers\n[bug-never-written](20250101-bug-never-written.md).\n\n## Outcome\n\n";

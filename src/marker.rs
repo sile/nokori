@@ -1,6 +1,6 @@
 //! Finding the work a template left undone, and saying which section it is in.
 
-use crate::templates::{OUTCOME_SECTION, TODO_MARKER};
+use crate::templates::{DISCUSSION_SECTION, OUTCOME_SECTION, TODO_MARKER};
 
 /// Finds the byte offset of the first marker left in a comment, or `None` when
 /// every section is written.
@@ -94,6 +94,34 @@ comment.{last}"
         ),
         None => message,
     }
+}
+
+/// The message `check` prints for a marker left at `todo`, on `line`, which is
+/// [`marker_message`] except in [`DISCUSSION_SECTION`].
+///
+/// `## Discussion` is empty on purpose until the first question arrives, and
+/// the comment there is not a record of work left undone but the instructions
+/// for a section that has nothing to hold yet. The marker is still reported --
+/// the writer still has to open the file -- so what changes is why they are
+/// told to open it. `close` keeps the usual message: by the close this section
+/// has had the whole review to fill, and a comment still there is one that was
+/// never deleted.
+pub fn check_marker_message(
+    file: &str,
+    content: &str,
+    todo: usize,
+    line: usize,
+    last: &str,
+) -> String {
+    if section_of(content, todo) != Some(DISCUSSION_SECTION) {
+        return marker_message(file, content, todo, line, last);
+    }
+    format!(
+        r"`{file}` has a `{TODO_MARKER}` comment (line {line}) in
+`{DISCUSSION_SECTION}`, which is the review itself: it is empty until the first
+question, so delete the comment when the file is opened and add a question when
+there is one.{last}"
+    )
 }
 
 /// The hint `close` adds to a marker message, about the sections it reports.

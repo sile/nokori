@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use crate::command_close::check_outcome;
 use crate::links::{is_external, links, target_path};
-use crate::marker::{check_hint, find_marker, marker_message, section_of};
+use crate::marker::{check_hint, check_marker_message, find_marker, section_of};
 use crate::templates::{CLOSED_DIR, OPEN_DIR, OUTCOME_SECTION};
 
 /// What a check that found nothing to report saw about the file: whether the
@@ -109,7 +109,7 @@ for it.{hint}"
 pub(crate) fn check_markers_outside_outcome(file: &str, content: &str) -> Result<(), String> {
     check_marker(content, |heading| heading != OUTCOME_SECTION).map_or(Ok(()), |(todo, line)| {
         let last = check_hint();
-        Err(marker_message(file, content, todo, line, &last))
+        Err(check_marker_message(file, content, todo, line, &last))
     })
 }
 

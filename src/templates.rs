@@ -64,6 +64,13 @@ pub const FEEDBACK_TITLE_PREFIX: &str = "# Feedback:";
 /// The section `feedback` puts the words in.
 pub const FEEDBACK_SECTION: &str = "## Feedback";
 
+/// The section of a `review` that is empty until the first question. It is the
+/// one section whose comment is not a record of work left undone: a review is
+/// opened to read a change, and nothing is written here until the reading finds
+/// something, so `check` tells the writer to delete the comment rather than
+/// that the section is unwritten.
+pub const DISCUSSION_SECTION: &str = "## Discussion";
+
 /// The topics `explain` prints, each with the text. They carry the material a
 /// command cannot: the rules about the states and the kinds, which read the
 /// same whatever command the reader arrived from. `overview` comes first

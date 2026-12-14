@@ -240,8 +240,8 @@ fn the_walk_follows_the_direction_it_is_given() {
         ),
         item("backlog/closed/20250101-bug-earlier.md", &[]),
     ];
-    let holds = nokori::Tree::new(
-        std::path::Path::new("backlog/open/20250102-bug-later.md"),
+    let holds = nokori::Tree::of(
+        &[std::path::Path::new("backlog/open/20250102-bug-later.md")],
         &items,
         nokori::Direction::Holds,
     )
@@ -253,8 +253,10 @@ fn the_walk_follows_the_direction_it_is_given() {
 
     // The same relation read the other way: the closed item is pointed at by
     // the open one, and what the closed one holds is nothing.
-    let points = nokori::Tree::new(
-        std::path::Path::new("backlog/closed/20250101-bug-earlier.md"),
+    let points = nokori::Tree::of(
+        &[std::path::Path::new(
+            "backlog/closed/20250101-bug-earlier.md",
+        )],
         &items,
         nokori::Direction::PointsAt,
     )
@@ -267,8 +269,8 @@ fn the_walk_follows_the_direction_it_is_given() {
 
 #[test]
 fn the_walk_refuses_an_item_that_is_not_in_the_set() {
-    let error = nokori::Tree::new(
-        std::path::Path::new("backlog/open/20250101-bug-x.md"),
+    let error = nokori::Tree::of(
+        &[std::path::Path::new("backlog/open/20250101-bug-x.md")],
         &[],
         nokori::Direction::Holds,
     )

@@ -82,6 +82,15 @@ fn main() -> noargs::Result<()> {
     {
         return run_tree(args);
     }
+    if noargs::cmd("forest")
+        .doc(
+            "Print the open items of every backlog under the current directory\n\nWalks each `backlog/` found one level down, with the same branches and the same mark as `tree`.",
+        )
+        .take(&mut args)
+        .is_present()
+    {
+        return run_forest(args);
+    }
     if noargs::cmd("explain")
         .doc(
             "Print the rules behind the commands\n\n`overview`, `kinds`, `flow`, `references`, and `feedback` are the topics.",
@@ -310,19 +319,28 @@ command does not make it.",
         ));
     }
 
-    if !root.join(nokori::OPEN_DIR).is_dir() {
-        return Err(format!(
-            r"`{}` has a `{}/README.md` but no `{}/`, so its layout is
+    // The same three parts `forest` asks of a directory before it reads one, so
+    // that the command that accepts a backlog and the one that reads it agree
+    // on what a backlog is.
+    for (dir, what) in [
+        (nokori::OPEN_DIR, "an open item goes"),
+        (nokori::CLOSED_DIR, "a closed item goes"),
+    ] {
+        if !root.join(dir).is_dir() {
+            return Err(format!(
+                r"`{}` has a `{}/README.md` but no `{}/`, so its layout is
 not the one this version of nokori writes.
 
-`{}/` is where an open item goes. If `{}/` was made by an older
+`{}/` is where {}. If `{}/` was made by an older
 nokori, `nokori --version` here will say which one this run is.",
-            root.display(),
-            nokori::BACKLOG_DIR,
-            nokori::OPEN_DIR,
-            nokori::OPEN_DIR,
-            nokori::BACKLOG_DIR
-        ));
+                root.display(),
+                nokori::BACKLOG_DIR,
+                dir,
+                dir,
+                what,
+                nokori::BACKLOG_DIR
+            ));
+        }
     }
 
     Ok(())
@@ -357,7 +375,7 @@ fn run_check(mut args: noargs::RawArgs) -> noargs::Result<()> {
             "No item was given, so every item in `{}/` is checked.",
             nokori::OPEN_DIR
         );
-        files = open_item_files()?;
+        files = open_item_files(Path::new("."))?;
         if files.is_empty() {
             eprintln!(
                 "No item is open: `{}/` has nothing in it but its README.",
@@ -506,7 +524,7 @@ fn close_item(file: &str) -> Result<(PathBuf, Vec<PathBuf>), String> {
     let destination = decision.destination();
     // Read before the move, since the links being gathered are the ones the
     // move is about to break.
-    let items = read_items()?;
+    let items = read_items(Path::new("."))?;
     let broken = nokori::open_items_linking(source, &items);
     std::fs::create_dir_all(nokori::CLOSED_DIR)
         .map_err(|e| format!("failed to create `{}`: {e}", nokori::CLOSED_DIR))?;
@@ -549,19 +567,7 @@ fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
         return Ok(());
     }
 
-    for file in &files {
-        if !file.is_file() {
-            return Err(format!(
-                r"`{}` is not a file, so there is no item to walk from. Pass the item as a
-path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
-                file.display(),
-                nokori::OPEN_DIR
-            )
-            .into());
-        }
-    }
-
-    let items = read_items()?;
+    let items = read_items(Path::new("."))?;
     let direction = if invert {
         nokori::Direction::PointsAt
     } else {
@@ -574,7 +580,7 @@ path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
     let defaulted = files.is_empty();
     if defaulted {
         println!("No item was given, so every open item is walked.");
-        files = open_item_files()?;
+        files = open_item_files(Path::new("."))?;
         if files.is_empty() {
             eprintln!(
                 "No item is open: `{}/` has nothing in it but its README.",
@@ -587,8 +593,7 @@ path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
         println!();
     }
 
-    let refs: Vec<&Path> = files.iter().map(PathBuf::as_path).collect();
-    let tree = nokori::Tree::of(&refs, &items, direction)?;
+    let tree = nokori::tree_command(&files, &items, direction)?;
 
     // Written in one go through a locked handle. A run with no argument walks
     // every open item, and its text can be long enough that one `write_all` is
@@ -601,6 +606,91 @@ path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
     Ok(())
 }
 
+fn run_forest(args: noargs::RawArgs) -> noargs::Result<()> {
+    if let Some(help) = args.finish()? {
+        print!("{help}");
+        return Ok(());
+    }
+
+    // Nothing is an error here, not even finding no backlog. A directory that
+    // holds none is a directory `forest` was not the command for, and saying so
+    // with an empty output is what lets the command be run in any directory.
+    let backlogs = find_backlogs(Path::new("."))?;
+    let mut blocks = Vec::with_capacity(backlogs.len());
+    for root in &backlogs {
+        let items = read_items(root)?;
+        let files = open_item_files(root)?;
+        let refs: Vec<&nokori::Item> = files
+            .iter()
+            .filter_map(|file| items.iter().find(|item| &item.path == file))
+            .collect();
+        if root == Path::new(".") {
+            blocks.push(nokori::Block::at_home(&refs, &items));
+        } else {
+            blocks.push(nokori::Block::new(root, &refs, &items));
+        }
+    }
+
+    let mut stdout = std::io::stdout().lock();
+    stdout
+        .write_all(nokori::forest_of(&blocks).as_bytes())
+        .map_err(|e| format!("failed to write the forest: {e}"))?;
+
+    Ok(())
+}
+
+/// The directories under `start` that hold a backlog, in path order.
+///
+/// `start` itself is one when it holds a backlog; otherwise the search is one
+/// level down and no further. One level is the depth of the arrangement worth
+/// naming -- a directory holding its projects -- and a deeper search finds the
+/// `backlog/` inside test fixtures and vendored code, which are not records
+/// anybody is working on. A directory that holds a backlog is not looked
+/// inside, since its subdirectories belong to it.
+fn find_backlogs(start: &Path) -> Result<Vec<PathBuf>, String> {
+    if is_backlog(start) {
+        return Ok(vec![start.to_path_buf()]);
+    }
+
+    let entries = match std::fs::read_dir(start) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(format!("failed to read `{}`: {e}", start.display())),
+    };
+
+    let mut found = Vec::new();
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("failed to read `{}`: {e}", start.display()))?;
+        // `file_type` does not follow a symlink, which is what keeps a link to a
+        // parent directory from making the search go round.
+        let kind = entry
+            .file_type()
+            .map_err(|e| format!("failed to read `{}`: {e}", entry.path().display()))?;
+        if !kind.is_dir() {
+            continue;
+        }
+        let path = start.join(entry.file_name());
+        if is_backlog(&path) {
+            found.push(path);
+        }
+    }
+    found.sort();
+    Ok(found)
+}
+
+/// Says whether `dir` holds a backlog: the three things `nokori init` writes,
+/// which is the test `feedback` makes of the directory it writes into.
+///
+/// All three rather than `README.md` and `open/` alone, so that the command
+/// that reads a backlog and the one that writes into it agree on what one is.
+/// A directory without `closed/` is one `init` never finished, and nothing
+/// removes it once it is there.
+fn is_backlog(dir: &Path) -> bool {
+    dir.join(nokori::BACKLOG_DIR).join("README.md").is_file()
+        && dir.join(nokori::OPEN_DIR).is_dir()
+        && dir.join(nokori::CLOSED_DIR).is_dir()
+}
+
 /// The files in `backlog/open/`, sorted by path: the items walked when `tree`
 /// is given none.
 ///
@@ -608,18 +698,20 @@ path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
 /// a run that walked them as roots too would print the whole backlog every time.
 /// A directory that is not there is a backlog with nothing open, not a reason
 /// to refuse the walk.
-fn open_item_files() -> Result<Vec<PathBuf>, String> {
-    let dir = nokori::OPEN_DIR;
-    let entries = match std::fs::read_dir(dir) {
+fn open_item_files(root: &Path) -> Result<Vec<PathBuf>, String> {
+    let dir = root.join(nokori::OPEN_DIR);
+    let entries = match std::fs::read_dir(&dir) {
         Ok(entries) => entries,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(e) => return Err(format!("failed to read `{dir}`: {e}")),
+        Err(e) => return Err(format!("failed to read `{}`: {e}", dir.display())),
     };
 
     let mut files = Vec::new();
     for entry in entries {
-        let entry = entry.map_err(|e| format!("failed to read `{dir}`: {e}"))?;
-        let path = Path::new(dir).join(entry.file_name());
+        let entry = entry.map_err(|e| format!("failed to read `{}`: {e}", dir.display()))?;
+        let name = entry.file_name();
+        // Relative to the backlog, as `read_items` reads them.
+        let path = Path::new(nokori::OPEN_DIR).join(&name);
         if nokori::is_item_path(&nokori::normalize(&path)) {
             files.push(path);
         }
@@ -628,32 +720,42 @@ fn open_item_files() -> Result<Vec<PathBuf>, String> {
     Ok(files)
 }
 
-/// Reads every item under `backlog/open/` and `backlog/closed/`, with the links
-/// each one holds, keyed by the path the links are resolved against.
+/// Reads every item under `backlog/open/` and `backlog/closed/` of the backlog
+/// in `root`, with the links each one holds, keyed by the path the links are
+/// resolved against.
+///
+/// The paths are relative to `root` rather than to where the run was started,
+/// so that one backlog is read the same way wherever it is found. A link that
+/// leaves the backlog is dropped with the rest that are not item paths: two
+/// backlogs are two records, and the walk stays inside the one it is reading.
 ///
 /// Nothing is cached between runs: a link from a closed item is a relation like
 /// any other, and a copy of the graph would be right until somebody edited a
 /// file.
-fn read_items() -> Result<Vec<nokori::Item>, String> {
+fn read_items(root: &Path) -> Result<Vec<nokori::Item>, String> {
     let mut items = Vec::new();
-    for dir in [nokori::OPEN_DIR, nokori::CLOSED_DIR] {
-        let entries = match std::fs::read_dir(dir) {
+    for state in [nokori::OPEN_DIR, nokori::CLOSED_DIR] {
+        let dir = root.join(state);
+        let entries = match std::fs::read_dir(&dir) {
             Ok(entries) => entries,
             // A directory that is not there holds no item, and a backlog with
             // nothing closed yet has no `closed/`. That is a backlog with
             // fewer relations in it, not a reason to refuse the walk.
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
-            Err(e) => return Err(format!("failed to read `{dir}`: {e}")),
+            Err(e) => return Err(format!("failed to read `{}`: {e}", dir.display())),
         };
         for entry in entries {
-            let entry = entry.map_err(|e| format!("failed to read `{dir}`: {e}"))?;
+            let entry = entry.map_err(|e| format!("failed to read `{}`: {e}", dir.display()))?;
             let name = entry.file_name().to_string_lossy().into_owned();
             if name == "README.md" || !Path::new(&name).extension().is_some_and(|e| e == "md") {
                 continue;
             }
-            let path = Path::new(dir).join(&name);
-            let content = std::fs::read_to_string(&path)
-                .map_err(|e| format!("failed to read `{}`: {e}", path.display()))?;
+            let on_disk = dir.join(&name);
+            let content = std::fs::read_to_string(&on_disk)
+                .map_err(|e| format!("failed to read `{}`: {e}", on_disk.display()))?;
+            // Relative to the backlog, so that a backlog read from anywhere
+            // gives the same paths to the walk.
+            let path = Path::new(state).join(&name);
             items.push(item_from(&path, &name, &content));
         }
     }

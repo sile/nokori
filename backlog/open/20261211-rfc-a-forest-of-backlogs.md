@@ -12,29 +12,25 @@ nokori forest
 
 It is not `tree` with a different argument. `tree` keeps its one meaning --
 the items reachable from the items it is given -- and the new name says what
-the new run does. What the two share is the walk: the same branches, the same
-`(*)`, and links followed across a backlog boundary rather than dropped.
+the new run does. What the two share is the walk: the same branches and the
+same `(*)`, over the items of one backlog. A link leaving its backlog is
+prose in both, as a link to a source file is.
 
 ## Motivation
 
 `nokori tree` reads the backlog it is run in, and nothing else. A directory
 that holds five projects, each with its own `backlog/`, is read with five runs
 in five directories, and the reader puts the five outputs together in their
-head. The question such a reader asks -- what is open across these projects,
-and what does each one depend on -- is the question the tool already knows how
-to answer for one project and has no way to ask for several.
+head. The question such a reader asks -- what is open in each of these
+projects -- is one the tool already answers for one project and has no way to
+ask for several.
 
-It also costs a relation. An item in one project that waits on an item in
-another is written as a link between them, but the numbers say the two
-backlogs are separate: the reader who needs both, and the writer of the link,
-are each reading one of them at a time. The link is followed by `close`, since
-the check resolves it like any other, and yet no `tree` run prints it, because
-no run has both files. A relation that is written but never shown is one the
-reader cannot use.
-
-A workspace makes the case plain. `cargo tree` answers for a workspace in one
-run and for one package in one run, and a workspace of backlogs asks for the
-same two shapes.
+The relations it follows are the ones inside a backlog, as they are for
+`tree`. Two backlogs in one directory are two separate records: in practice
+they are two repositories, which is why `close` does not check a link from one
+into the other -- the file it reaches is not an item of the backlog being
+closed. What `forest` gives is one reading of each backlog, side by side, so
+that the five are put together without five runs in five directories.
 
 ## Design
 
@@ -49,38 +45,46 @@ writes, and the three `feedback` is to ask of its `--path` (it asks two
 today, and this change gives it the third). All three, because a backlog is
 the whole of the directory rather than the open half of it, and because the
 test then matches the one `feedback` makes: a run that accepts a directory
-and one that writes into it have to agree on what a backlog is. There is no partly-made backlog to allow for, since `closed/` is
-there from the `init` onwards and nothing removes it.
+and one that writes into it have to agree on what a backlog is. There is no
+partly-made backlog to allow for, since `closed/` is there from the `init`
+onwards and nothing removes it.
 
-A directory with no backlog of its own is looked in one level down, and no
-further: the arrangement worth naming is a directory holding its projects,
-and a full walk of a source tree would find the `backlog/` inside test
-fixtures and inside vendored code. A directory that has a backlog is not
-searched further, since its subdirectories belong to it.
+`forest` takes no directory: `.` is either a backlog or the directory that
+holds them. A `.` that has no backlog of its own is looked in one level down,
+and no further: the arrangement worth naming is a directory holding its
+projects, and a full walk of a source tree would find the `backlog/` inside
+test fixtures and inside vendored code. A directory that has a backlog is not
+searched further, since its subdirectories belong to it. A `.` that has none
+of its own and finds none below it is not an error either: it prints nothing,
+as a command that was given no work to do would.
 
-A directory with no backlog under it is not an error: it prints nothing, as a
-workspace with no members would.
+**What is printed.** A block is printed for a backlog and for nothing else.
+A directory without one is only a place the search went through -- it is not
+a block of its own, and it is not listed as one. A directory of source files
+that is not a backlog is therefore absent from the output, which is the
+intent: the run reports the records it found, not the directories it looked
+in.
 
 **The output.** One block per backlog, in path order:
 
 ```
-== crates/parser ==
+== foo/ ==
 open/20261101-bug-panic-on-empty-input
 └── closed/20261101-rfc-recover-from-empty-input
 
-== crates/checker ==
+== bar/ ==
 open/20261102-plan-land-the-recovery
-└── open/20261103-bug-panic-on-empty-input (in crates/parser)
-    └── closed/20261101-rfc-recover-from-empty-input (in crates/parser)
+└── open/20261103-bug-panic-on-empty-input
 
-== crates/writer ==
+== baz/ ==
 (no open item)
 ```
 
 The heading is the directory of the backlog, relative to where the run was
-started, so the block can be found by the person who read it. A backlog with
-nothing open keeps its heading and says so, because a project missing from a
-list is read as a project that has no backlog.
+started, and it ends in `/` so that it reads as a directory; the block is
+then found by the person who read it. A backlog with nothing open keeps its
+heading and says so, because a project missing from a list is read as a
+project that has no backlog.
 
 The items of each block are the open items of that backlog, the same ones
 `tree` with no argument walks, in the same order, and their trees follow as
@@ -88,22 +92,23 @@ they do today: `open/` or `closed/` first, the branches drawn by `tree_of`,
 and `(*)` for an item the block has already printed.
 
 The shape is the first one to be tried rather than the one the RFC is about.
-It is a form to change once a run has been read: the heading, the `(in <dir>)`
-after a crossed line, and `(no open item)` are each a choice, and none of them
-is what makes `forest` a different command from `tree`.
+It is a form to change once a run has been read: the heading and `(no open
+item)` are each a choice, and neither is what makes `forest` a different
+command from `tree`.
 
-**Crossing a backlog.** A line whose item is in another backlog of the same
-run says so after the name: `(in <dir>)`. A line in the block's own backlog
-says nothing extra, since that is the case the reader is in. A link is
-followed when the file it reaches is an item of any backlog in the run; a link
-into a backlog outside the run is prose, as a link to a source file already
-is.
+**Inside a backlog only.** A block is drawn from one backlog's items, and the
+links followed are the ones that stay inside it, which is what `tree` does
+with one backlog's items today. A link that reaches a file outside that
+backlog -- another backlog found by the same run, or anything else -- is
+prose, as a link to a source file is. Nothing is resolved across the
+boundary between two blocks, so a block never shows an item another block
+also shows.
 
-The walk itself does not change. The items are read first, the links are
-resolved from the repository root of each file, and `tree_of` is handed the
-whole set as it is handed one backlog's items today. One function is added to
-`src/command_tree.rs` -- the block, and the `(in <dir>)` after a line whose
-item belongs elsewhere -- and `tree_of` keeps its signature and its output.
+The walk itself does not change. For each backlog found, the items are read,
+their links are resolved from the repository root, and `tree_of` is handed
+them as it is handed one backlog's items today. One function is added to
+`src/command_tree.rs` -- the block, and the heading over it -- and `tree_of`
+keeps its signature and its output.
 
 **What is not shared.** `forest` has no `[ITEM]...`, since its roots are the
 open items of every backlog it found and not ones named. It prints no line
@@ -142,8 +147,8 @@ would mean one thing for an item and nothing for a directory. `forest` having
 no flag at all keeps the one flag to the one command it makes sense in.
 
 **An optional directory argument from the start.** `nokori forest <dir>`
-reads beneath a directory other than `.`, which a workspace of workspaces would
-want. It loses for now because no run needs it yet, and a walk that is the
+reads beneath a directory other than `.`, which a directory of directories
+would want. It loses for now because no run needs it yet, and a walk that is the
 same as `tree`'s costs nothing to hand a directory to later. What would be a
 mistake is the other order: an argument written before a run has asked for it
 is one to keep afterwards.
@@ -154,11 +159,14 @@ is cannot be pasted into a message or read after scrolling: the reader works
 out where the boundary is from the paths, and two projects with the same file
 name cannot be told apart.
 
-**No `(in <dir>)`, and the full path of every item instead.** It would make a
-crossed line unambiguous with no new notation. It loses because every line of
-a block would carry its directory, including the ones that stay at home, and
-the heading has already said where the block is. The exception is the
-crossed line, which is the one that needs it.
+**Follow links across backlogs, marking the line that crosses.** The run has
+every backlog's items in hand, so it could resolve a link from one block into
+another and say so on the line. It loses because two backlogs are two records:
+in practice they are two repositories, and nokori does not read across one --
+`close` does not check such a link either. A notation for the crossing would
+be a rule to learn for a case the tool does not otherwise support, and the
+reader who does keep two backlogs in one directory can still follow the link
+by hand.
 
 **Walk every directory under the current one, to any depth.** It finds
 backlogs the shallow search misses. It loses because what it finds in a source
@@ -199,8 +207,9 @@ hold a backlog. The expected answer is that it is right: it makes `nokori
 forest` in a single project the same as `nokori tree` with a heading, which is
 the cheapest way for a reader to see what the two commands differ by.
 
-**Is the shape of the output the one to keep?** The heading, the `(in <dir>)`,
-and the line for a backlog with nothing open are all first attempts. The
+**Is the shape of the output the one to keep?** The heading (with or without the
+trailing `/`) and the line for a backlog with nothing open are both first
+attempts. The
 expected answer is that the first run says which of them reads badly, and that
 changing them is an edit to one function rather than to the command.
 

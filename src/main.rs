@@ -567,18 +567,6 @@ fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
         return Ok(());
     }
 
-    for file in &files {
-        if !file.is_file() {
-            return Err(format!(
-                r"`{}` is not a file, so there is no item to walk from. Pass the item as a
-path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
-                file.display(),
-                nokori::OPEN_DIR
-            )
-            .into());
-        }
-    }
-
     let items = read_items(Path::new("."))?;
     let direction = if invert {
         nokori::Direction::PointsAt
@@ -605,8 +593,7 @@ path, such as `nokori tree {}/20250101-bug-panic-on-empty-input.md`.",
         println!();
     }
 
-    let refs: Vec<&Path> = files.iter().map(PathBuf::as_path).collect();
-    let tree = nokori::Tree::of(&refs, &items, direction)?;
+    let tree = nokori::tree_command(&files, &items, direction)?;
 
     // Written in one go through a locked handle. A run with no argument walks
     // every open item, and its text can be long enough that one `write_all` is

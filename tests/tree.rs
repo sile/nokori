@@ -429,10 +429,13 @@ fn tree_refuses_a_file_that_is_not_an_item() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("is not an item"), "{stderr}");
 
-    let output = nokori(&dir, &["tree", "backlog/open/nope.md"]);
+    // A name where an item would be is the other way to fail: the shape is
+    // right and the file is not there.
+    let output = nokori(&dir, &["tree", "backlog/open/20250101-bug-nope.md"]);
     assert!(!output.status.success(), "{output:?}");
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("is not a file"), "{stderr}");
+    assert!(stderr.contains("is not an item"), "{stderr}");
+    assert!(stderr.contains("has that\nname"), "{stderr}");
 
     std::fs::remove_dir_all(&dir).expect("failed to clean up");
 }

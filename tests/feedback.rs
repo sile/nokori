@@ -258,6 +258,23 @@ fn feedback_says_which_way_the_path_is_wrong() {
         String::from_utf8_lossy(&out.stderr).contains("not the one this version"),
         "{out:?}"
     );
+
+    // `closed/` is half of the backlog, so a directory without it is not one:
+    // the test is the same three parts `forest` asks before it reads a
+    // backlog.
+    let half = there.join("half");
+    std::fs::create_dir_all(half.join("backlog/open")).expect("failed to make the half backlog");
+    std::fs::write(half.join("backlog/README.md"), "# Backlog\n")
+        .expect("failed to write the README");
+    let out = nokori(
+        &there,
+        &["feedback", half.to_str().expect("non-UTF-8"), "-m", "words"],
+    );
+    assert!(!out.status.success());
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("not the one this version"),
+        "{out:?}"
+    );
 }
 
 #[test]

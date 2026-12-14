@@ -8,7 +8,8 @@
 //!
 //! The modules are named for what they hold: a module named after a command,
 //! with a `command_` prefix (`command_check`, `command_close`,
-//! `command_tree`), holds what that one command decides, and reads from the
+//! `command_tree` -- which holds both the walk and the forest of walks),
+//! holds what those commands decide, and reads from the
 //! rest; a module without the prefix is shared -- `marker` is the undone work
 //! the check and the close both look for, `links` is what `check`, `close`,
 //! `tree`, and `item` all read, and `templates` is the text every command
@@ -38,7 +39,7 @@ pub use command_check::{CheckReport, ItemSource, check_item};
 pub use command_close::{
     CloseDecision, CloseSource, check_filled_in, close_item, open_items_linking,
 };
-pub use command_tree::{Direction, Tree, tree_of};
+pub use command_tree::{Block, Direction, NO_OPEN_ITEM, Tree, forest_of, tree_of};
 pub use item::{is_item_path, item_label, link_name, state_label};
 pub use links::{Link, is_external, links, normalize, target_path};
 pub use marker::{find_marker, without_comments};

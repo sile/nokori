@@ -2,12 +2,12 @@
 
 ## Summary
 
-A new command, `nokori forest`, prints the open items of every backlog under a
-directory as one forest, a heading per backlog saying which one its block is:
+A new command, `nokori forest`, prints the open items of every backlog under
+the current directory as one forest, a heading per backlog saying which one
+its block is:
 
 ```shell
-nokori forest              # the backlogs under the current directory
-nokori forest <dir>...     # the backlogs under each <dir>
+nokori forest
 ```
 
 It is not `tree` with a different argument. `tree` keeps its one meaning --
@@ -38,25 +38,25 @@ same two shapes.
 
 ## Design
 
-**The command.** `forest` takes zero or more directories and prints the
-backlogs under them:
+**The command.** `forest` takes nothing and reads beneath `.`, which is where
+a directory holding several projects is read from. The walk it does is the
+one `tree` does, so a directory argument is a thing to add when a run needs
+it, rather than a thing to leave out once the first version is written.
 
-```shell
-nokori forest                 # the backlogs under the current directory
-nokori forest crates          # the backlogs under crates/
-```
+**What counts as a backlog.** A directory that has `backlog/README.md`,
+`backlog/open/`, and `backlog/closed/` -- the three things `nokori init`
+writes, and the three `feedback` is to ask of its `--path` (it asks two
+today, and this change gives it the third). All three, because a backlog is
+the whole of the directory rather than the open half of it, and because the
+test then matches the one `feedback` makes: a run that accepts a directory
+and one that writes into it have to agree on what a backlog is. There is no partly-made backlog to allow for, since `closed/` is
+there from the `init` onwards and nothing removes it.
 
-With no argument the directory is `.`, so the run in the root of a workspace
-need say nothing. The argument is a directory or nothing; a file is refused,
-because a file is what `tree` takes.
-
-**What counts as a backlog.** A directory that has `backlog/README.md` and
-`backlog/open/` -- the two things `nokori init` writes and the two `feedback`
-already asks of its `--path`. A directory that has no backlog of its own is
-searched one level down, and no further: the arrangement worth naming is a
-directory holding its projects, and a full walk of a source tree would find
-the `backlog/` inside test fixtures and inside vendored code. A directory that
-has a backlog is not searched further, since its subdirectories belong to it.
+A directory with no backlog of its own is looked in one level down, and no
+further: the arrangement worth naming is a directory holding its projects,
+and a full walk of a source tree would find the `backlog/` inside test
+fixtures and inside vendored code. A directory that has a backlog is not
+searched further, since its subdirectories belong to it.
 
 A directory with no backlog under it is not an error: it prints nothing, as a
 workspace with no members would.
@@ -87,6 +87,11 @@ The items of each block are the open items of that backlog, the same ones
 they do today: `open/` or `closed/` first, the branches drawn by `tree_of`,
 and `(*)` for an item the block has already printed.
 
+The shape is the first one to be tried rather than the one the RFC is about.
+It is a form to change once a run has been read: the heading, the `(in <dir>)`
+after a crossed line, and `(no open item)` are each a choice, and none of them
+is what makes `forest` a different command from `tree`.
+
 **Crossing a backlog.** A line whose item is in another backlog of the same
 run says so after the name: `(in <dir>)`. A line in the block's own backlog
 says nothing extra, since that is the case the reader is in. A link is
@@ -114,10 +119,10 @@ that is closed, so the roots would each be printed with nothing under them.
 ## The help text
 
 ```
-Print the open items of every backlog under a directory
+Print the open items of every backlog under the current directory
 
-Walks each `backlog/` found one level below the given directory, with the
-same branches and the same mark as `tree`. With no directory, reads `.`.
+Walks each `backlog/` found one level down, with the same branches and the
+same mark as `tree`.
 ```
 
 `nokori explain references` gains a short section after its `tree` part,
@@ -136,6 +141,13 @@ at one item, and there is no such half for a forest of open roots, so the flag
 would mean one thing for an item and nothing for a directory. `forest` having
 no flag at all keeps the one flag to the one command it makes sense in.
 
+**An optional directory argument from the start.** `nokori forest <dir>`
+reads beneath a directory other than `.`, which a workspace of workspaces would
+want. It loses for now because no run needs it yet, and a walk that is the
+same as `tree`'s costs nothing to hand a directory to later. What would be a
+mistake is the other order: an argument written before a run has asked for it
+is one to keep afterwards.
+
 **`nokori forest` without the heading, one tree under the other.** It is the
 smaller output. It loses because a block that does not say which backlog it
 is cannot be pasted into a message or read after scrolling: the reader works
@@ -148,13 +160,22 @@ a block would carry its directory, including the ones that stay at home, and
 the heading has already said where the block is. The exception is the
 crossed line, which is the one that needs it.
 
-**Walk every directory under the given one, to any depth.** It finds backlogs
-the shallow search misses. It loses because what it finds in a source tree is
-the `backlog/` inside test fixtures and inside vendored code: the run would
-report items nobody is working on, and the fix would be an ignore list, which
-is a second thing to configure and get wrong. One level is the depth of the
-arrangement, and a deeper tree can be read by naming the directories that
-hold it.
+**Walk every directory under the current one, to any depth.** It finds
+backlogs the shallow search misses. It loses because what it finds in a source
+tree is the `backlog/` inside test fixtures and inside vendored code: the run
+would report items nobody is working on, and the fix would be an ignore list,
+which is a second thing to configure and get wrong. One level is the depth of
+the arrangement, and a deeper tree can be read by running the command in the
+directory that holds it.
+
+**A backlog is a directory with `backlog/README.md` and `backlog/open/`, as
+`feedback` asked before this RFC.** It is the same test, one directory short.
+It loses
+because a directory without `backlog/closed/` is one `init` never finished, and
+because the two commands that read and write a backlog should agree on what
+one is -- a difference that would be invisible until a half-made backlog was
+met. The change keeps the two in step: `feedback` gains the same third check
+as this command, so the two tests are one rule written twice.
 
 **A JSON output, for another tool to draw.** It would serve a reader who
 wants to filter or combine the backlogs. It loses because nothing in the flow
@@ -177,6 +198,11 @@ backlogs print that one?** As designed it does, since `.` itself is allowed to
 hold a backlog. The expected answer is that it is right: it makes `nokori
 forest` in a single project the same as `nokori tree` with a heading, which is
 the cheapest way for a reader to see what the two commands differ by.
+
+**Is the shape of the output the one to keep?** The heading, the `(in <dir>)`,
+and the line for a backlog with nothing open are all first attempts. The
+expected answer is that the first run says which of them reads badly, and that
+changing them is an edit to one function rather than to the command.
 
 ## Outcome
 

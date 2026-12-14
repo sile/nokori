@@ -16,31 +16,34 @@ looks for the form.
 ## Motivation
 
 A review is opened before the change is read, so it is opened with nothing to
-discuss. [A writer met this at the first minute of a
-review](../closed/20261214-feedback-073138.md), and it is met again by every
-review opened the same way.
+discuss, and it stays that way until the first question. That is the state
+the template describes and the state that has to be easy to be in.
 
 `create review` writes `## Discussion` with a comment saying what an entry
 looks like. The comment is the only thing in the section, so there are two
-ways to leave a review that has just been opened, and both are wrong in
-their own way:
+ways to leave a review that has just been opened, and neither is one the
+file makes easy:
 
 - leave the comment, and `nokori check` reports the section as not written --
-  a red `Error:` and a non-zero exit on a file nothing is wrong with;
+  a red `Error:` and a non-zero exit on a review that has only just started,
+  which is a state every review passes through;
 - delete the comment, and the file has an empty section that the template
   never says is a state to be in, next to four sections whose comments are
   the record of what is still to write.
 
 The second is what the template already asks for -- it says an open
 `Discussion` with no questions is a review that has not found anything yet,
-not one that ended -- but it says it inside the comment, which is the thing
-the writer has to delete before reading it a second time.
+not one that ended -- but it says it after a paragraph about entries arriving
+as the change is read, and the instruction itself sits at the very end of the
+comment, which is the thing the writer has to delete.
 
-The cost is not the mistake, which is small. It is that the written rule and
-the program disagree about a state every review is in, and the disagreement
-is met at the first minute of the first review. A writer who is told by the
-program that a section is unfinished, and by the template that it is
-supposed to be empty, learns to read both with less care.
+The cost is not one writer's mistake, which is small and was made here
+already. It is that the written rule and the program disagree about a state every
+review is in, and the disagreement is met at the first minute of the first
+review. A writer who is told by the program that a section is unfinished, and
+by the template that it is supposed to be empty, learns to read both with
+less care.
+
 ## Design
 
 **The template.** `## Discussion` in `templates/item_review.md` is a heading
@@ -138,6 +141,17 @@ A writer who has read the other templates may read a section with no comment
 as one nobody got round to. The expected answer is no, since the paragraph
 above the heading says the section starts empty, which is what a comment
 would have said.
+
+**Was the feedback this came from right about the program?** No, and the
+record says so: the template already told the writer to delete the comment
+when the file was opened, and the red `Error:` was a step missed rather than
+a defect. The feedback is closed as accepted and cannot be edited, so the
+correction lives here rather than there -- which is the rule the backlog
+keeps about its past. What it does not change is the argument: the instruction
+that was missed sat at the end of the comment, after a paragraph about entries
+arriving later, and the section it was about was the only one where the first
+state to be in was the one the checker reports.
+
 ## Outcome
 
 <!-- NOKORI_TODO: the one section written later, when `nokori close` moves

@@ -87,6 +87,22 @@ review's `Background` answers what the questions below depend on -- why the
 change exists -- and is read better before them. `Progress` is short and is
 where the reviewer is, so it is read before the exchange too.
 
+**`Target` and `Background`, split by what and not why.** The line between
+them is the one the template's `Target` comment already draws, made explicit:
+`Target` says what the change is -- the link, the diff, what is out of scope
+-- and a review that describes it in a sentence puts that sentence in
+`Target`. `Background` says why the change exists and what a reader needs to
+follow the questions: the chat that asked for it, the issue, the log, the
+measurement, the paragraph from the code around it. A fact about the change
+itself is `Target`; anything the reviewer had to gather to understand it is
+`Background`.
+
+This is a hypothesis, not a measured rule: the line is the one the `review`
+template's `Target` comment draws today, and whether a writer can put a
+sentence on one side without thinking is what the first reviews using it will
+say. That is a feedback after the template has been used, not a reason to
+drop the section now.
+
 **`Progress` is a list, not a heading per case.** The review is the one kind
 that knows its material before writing, so a heading per case was tried:
 `Reading notes` for the reading order and what was checked, `Status` for the

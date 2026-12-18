@@ -1,0 +1,191 @@
+# RFC: take `Goal` out of the `review` template
+
+## Summary
+
+A `review` loses its `## Goal` section. What the review is for is already said
+by the kind and by `Target`: a review of a change asks, through the exchange,
+whether the change may land -- or whatever the exchange turns out to be about
+-- and a `Goal` written on top of that says `Target` again in other words.
+
+Without `Goal`, a review has `Target`, `Participants (optional)`,
+`Background (optional)`, `Progress`, `Discussion`. `Outcome` answers the
+review itself rather than a goal written at the top: what the exchange came
+to, and where the review stands (landed, did not land, understood, waiting).
+`check` and `close` do not change.
+
+The `explain kinds` line for `review` loses `Goal`, and the `review`
+template's `Goal` comment -- the paragraph about the goal that does not
+change -- goes with it.
+
+The `review` template's own description is the evidence: it says a review is
+the exchange itself, and that a review's purpose is to deepen understanding of
+the change through that exchange. Neither is a goal written once at the top;
+the goal that stays put is the kind's, not the writer's.
+
+## Motivation
+
+A `review`'s `Goal` fills with the same thing: what `Target` already says. A
+change that "does not `panic` on empty input" is reviewed by a review whose
+`Goal` says "check that it does not `panic` on empty input"; a change that
+rewrites the parser is reviewed by a review whose `Goal` says "understand how
+the parser rewrite is shaped". The second is a fair sentence; the first is
+`Target` with "check that" in front. Both are what `Target` says, which is
+what being a review of that change means.
+
+What the template claims does not survive the exchange. `Goal` is written as
+the one thing in a review that does not change, and a review whose goal has to
+change is called a new review. But a review is the exchange: the questions
+change the reviewer's picture of the change, and what the review is for
+changes with it. A review that starts by deciding whether a change may land
+and ends up understanding how it is shaped is the same review, not a review
+that discovered it was asking the wrong question. Writing that down as a goal
+that must not move makes the ordinary case look like a mistake.
+
+A specific, fixed goal is what a `plan` is for. `plan` has a `Goal` because
+the work is settled before it starts: what to do is chosen, the steps follow
+from it, and the goal tells the steps apart from a wish. A `review` has no
+such goal -- the reviewer is asked to look, and what the looking comes to is
+what the exchange is for. A review with a fixed goal, "find anything that
+breaks the public API", is a review doing a `plan`'s job, and it would read
+better as one.
+
+`Goal` is the section most likely to be copied from the change it reviews.
+The change's own goal is in its `plan` or `rfc`, and a review that repeats it
+has written the author's goal, not the reviewer's. A reader who sees a `Goal`
+on a `review` cannot tell which of the two it is, and often it is neither.
+
+The section has been a doubt since reviews were first written with the
+template: what is for whose goal was not settled when the kind was added.
+It is written down here as its own RFC, apart from the one that adds
+`Background` and `Progress` to `review`, because it is about the contract
+of `Goal` and not about where the reviewer's context goes.
+
+## Design
+
+**The section goes.** `templates/item_review.md` has no `## Goal`, and its
+comment -- the paragraph about a goal that does not change, and about a review
+whose goal has to change being a new review -- is deleted with it.
+
+The sections a `review` has, then: `Target`, `Participants (optional)`,
+`Background (optional)`, `Progress`, `Discussion`, and `Outcome` at the close.
+`Target` stays first: a reader needs to know what is being reviewed before
+anything said about it.
+
+**`Outcome` answers the review, not a goal.** It says what the exchange came
+to, and where the review stands: the change landed or did not; the review was
+to understand how the change is shaped, and now the reviewer can say what it
+is; the review asked and was not answered. The template's `Outcome` comment
+loses the sentence that says to answer the goal in its terms, and the one that
+says a verdict is written only if the goal asked for one; it says instead that
+a review that found nothing wrong has still come to something.
+
+**`explain kinds`** loses `Goal` from the `review` line: `Sections: Target,
+Participants (optional), Background (optional), Progress, Discussion`. The
+`review` prose that says a goal says what the review was for is rewritten to
+say what the exchange came to.
+
+**`check` and `close` do not change.** `Goal` is an ordinary section, not one
+any command asks for.
+
+**The question of where what a review is for is written** is not the same as
+asking what the review is for at all. A review that was asked to do one thing
+-- look only at the public API -- says so in `Target` or in `Participants`,
+where the person's role is named, and the exchange goes on from there. If a
+review keeps being opened for one stated purpose, that purpose is a `plan`.
+
+**The border with `plan`.** A review with a clear goal is not a review: it is
+a `plan`, where the goal was settled before the work. Removing `Goal` from
+`review` leaves that border cleaner: a review has no goal to write, so a
+review that has one is a `plan`.
+
+## Alternatives
+
+**Keep `Goal`, and say it is the change's goal.** The simplest reading of the
+template today: the `Goal` of a review is the goal of the change it reviews,
+written down for a reader who does not open the change. It loses because
+the change's goal is already in the `plan` or `rfc` that wrote it, and a copy
+is the copy that goes stale -- the change moves and the review's `Goal` does
+not. It also makes the review say the author's goal, not the reviewer's.
+
+**Keep `Goal`, and make it the reviewer's goal.** A sentence in the reviewer's
+voice: "I want to know whether this can land". This is the current template,
+and it loses as above: the sentence is what being a review means, and it says
+`Target` again. A reviewer who has a specific goal has a plan, not a review.
+
+**Keep `Goal` and relax it: it may change as the exchange goes on.** The
+template would say the goal can be rewritten as the picture of the change
+changes. It loses because it keeps a section that must be filled in every
+review to say something the kind already says, and because a section allowed
+to change is no longer the anchor the template wanted when it wrote the
+section in.
+
+**Keep `Goal` for the outcome to answer.** `Outcome` is written against a goal;
+without one, what is the outcome written against? It loses because `Outcome`
+answers the review, and a review's end is not a question that had to be
+written at the top: it is where the exchange came to, which is written as a
+fact at the close.
+
+**Leave `Goal` where it is, in the template, and only stop writing it.** A
+writer who does not need it leaves it out. It loses because the template's
+comment is what a writer reads first, and a comment about a goal that does not
+change is the thing that makes a goal seem necessary. A section in the
+template is read as required even when `check` does not ask for it.
+
+**Put what the review is for in `Target`, as a sentence.** `Target` says the
+change and how much of it is covered; a sentence about what the reviewer is
+looking for goes there. It loses because `Target` is what the change is,
+not what the review is for, and a sentence that mixes them is the same
+bump the review template says `Target` should not absorb.
+
+## Open questions
+
+- *Does anything still need a goal in a review?* A review opened to ask one
+  question ("does this change the public API?") is a review whose purpose is a
+  single question. Whether that is a `review` with the question in `Target`
+  and the answer in `Discussion`, or a `plan`, is to be settled by the first
+  one written.
+- *Is `Target` enough to say what is being reviewed?* Without `Goal`, `Target`
+  is the only place a reader learns the scope of the review. Whether a
+  sentence of scope there is enough -- or whether the scope is a question in
+  `Discussion` -- is to be checked against the next few review items.
+- *Do the other kinds want a `Goal`?* `plan` has one and `rfc` has a `Summary`
+instead. If the argument is that a goal is what says when the work is done,
+rather than what the work is for, the same question then applies to `plan`.
+  Not decided here.
+
+## Outcome
+
+<!-- NOKORI_TODO: the one section written later, when `nokori close` moves
+this file. It stays empty while the RFC is open, this comment and all, and
+the comment is deleted in the same edit that writes the section -- which is
+the close, since `close` refuses a file whose outcome is still empty.
+
+The sections above are written before the item moves: by the time `nokori
+close` moves this file, they are written and their comments are gone.
+
+Those sections may be rewritten as long as the item is open, as often as the
+understanding changes. What they may not become is a description of work
+already done.
+
+Say whether the RFC was accepted or rejected, and why. When it is accepted,
+name the change that implements it, or the item that does, if the work happens
+somewhere else.
+
+To refer to another item, link it:
+[20261114-bug-empty-input](../closed/20261114-bug-empty-input.md). Link only an item
+that is already closed: never link one that is still open, not even as
+background. The rule is about this section and not the file: a closed item
+may not cite an open one, while an open item may cite either, so a section
+above this one may link an open item. Run `nokori explain references` for the
+paths and the rule.
+
+An accepted RFC can still be overturned later. Say so in the later item and
+cite this one; do not edit this file afterwards to follow it.
+
+Once this section is written, treat the file as closed: do not
+edit any part of it again, and append nothing later. If something turns up
+later, leave the file as it is and open a new item that cites this one and
+acts on it.
+
+Delete this comment in the same edit that writes the section, and commit both
+together with the move. -->

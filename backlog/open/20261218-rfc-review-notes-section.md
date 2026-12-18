@@ -269,16 +269,11 @@ kind is a shape that stands alone.
   question is addressed and goes in `Discussion`, a note is not and is
   `Background` or a box in `Progress`. To be checked against the next few
   review items written here.
-- *Is there a goal a reviewer has, or only the change's goal?* The `review`
-  template treats `Goal` as the one thing that does not change, and says a
-  review whose goal has to change is a new review. But a review's purpose is to
-  deepen understanding of the change through the exchange, and what the
-  reviewer is looking at and what the review is for can change as the exchange
-  goes on; a review with a fixed, specific goal -- "check it does not `panic` on
-  empty input" -- is close to a `plan`, where the goal was settled before the
-  work. Whether `Goal` on a `review` should be written by the reviewer at all,
-  and whether it stays put, is a doubt to settle apart from this RFC: it is
-  about the contract of `Goal`, not about where the reviewer's context goes.
+- *What the review is for is a `Goal`, and it is now a question of its own:*
+  whether `review` has a goal a reviewer has, or only the change's, and
+  whether it stays put, is written up in
+  [20261218-rfc-review-goal.md](20261218-rfc-review-goal.md). That RFC takes
+  `Goal` out of the `review` template; this one does not.
 
 ## Outcome
 

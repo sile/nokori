@@ -1,21 +1,28 @@
-# RFC: a review keeps the reviewer's own context under headings of its own
+# RFC: a review keeps its progress as a list of boxes
 
 ## Summary
 
-A `review` gains four optional sections, each a kind of material the reviewer
-keeps for themselves rather than says to the author: `## Background` (why the
-change exists), `## Reading notes` (a reading order, what was checked, where
-the review stopped), `## Withheld` (a remark decided against, and why), and
-`## Status` (the reviewer is done, the item stays open until others finish).
+A `review` gains two sections: an optional `## Background` (why the change
+exists, as the reviewer had it), and a `## Progress` list of checkboxes saying
+what the reviewer has done so far and how far the review has got -- including
+whether the reviewer is done while the item waits for others.
 
-They are four rather than one `Notes` because a review knows its material in
-advance: each heading names a case, so the writer's choice of heading is the
-classification and no paragraph is a note by default.
+`Progress` is a list and not prose under headings because prose has to be
+classified by the writer: a paragraph that is "a note" or "a status" is the
+writer's call, made after it was written. A box says where it stands, and a box
+is ticked when it is done, which is a fact rather than a wording. The order is
+the reviewer's, not the template's: a review has no fixed order to do its work
+in, so the boxes are as many and as ordered as the review's work is, and a
+review with one thing to do has one box. The work is not only reading: a
+review also runs the change, checks a path by hand, follows a call to its
+caller.
 
 With a place for that material, `## Discussion` goes back to holding only the
 exchange -- numbered questions with the answers under them -- and `## Target`
-stops absorbing what is not the target. Each section is optional for the same
-reason `Notes` on a `plan` is: most reviews do not use all of them.
+stops absorbing what is not the target. `Background` is optional for the same
+reason `Notes` on a `plan` is: most reviews do not need one. `Progress` is not
+optional in the same sense -- it is what a review is in the middle of -- but it
+may be a single box.
 
 The change is to the template and to the line in `nokori explain kinds` that
 lists a `review`'s sections. `check` and `close` do not change.
@@ -29,10 +36,15 @@ nowhere to put it. The report that prompted this RFC puts it as a list:
   copied in so the reviewer can understand it;
 - a reading order for the files, left as a memo because the reviewer stopped
   halfway and will pick it up later;
+- what the reviewer has run and checked so far, done or still to do;
 - an analysis the reviewer did to answer their own question and decided not
   to post;
 - a record that the reviewer approved but is keeping the item open until
   other reviewers finish.
+
+The last is not about the reading; it is the one thing here with an obvious
+form -- a box ticked when the reviewer is done and the review is waiting on
+someone else.
 
 None of these is a question to anyone. What the `review` template offers for
 material that is not asked of the author is one rule: there is no note that
@@ -59,85 +71,99 @@ to agree here; if they are ever made to, that is a question about the kinds.
 
 ## Design
 
-**Four sections the template carries.** `templates/item_review.md` gains the
-four sections above, each marked optional the way the `plan` template marks
-its `Notes`: a `NOKORI_TODO:` comment saying what belongs there, which the
-writer deletes once it says what it should, or deletes the whole section
-with, when there is nothing to add. They sit together between `Participants`
-and `Discussion`, in the order the list above gives.
+**Two sections the template carries.** `templates/item_review.md` gains two:
+`## Background`, optional, with a `NOKORI_TODO:` comment the writer deletes
+once it says what it should, or deletes the whole section with; and `##
+Progress`, a list of boxes that is there from the start, because a review with
+no boxes reads as one that has not started. They sit between `Participants`
+and `Discussion`, in that order. `check` does not ask for either.
 
 **Where they sit.** Between `Participants` and `Discussion`. The file is read
-top to bottom as what is being reviewed (`Target`), what for (`Goal`), who is
-there (`Participants`), what the reviewer brings to it (`Background`,
-`Reading notes`, `Withheld`, `Status`), and then the exchange itself
-(`Discussion`). A plan puts `Notes` last because the steps are read in order
-and the notes qualify them before the close; a review's notes are the
-reviewer's context for the questions, and they are read better before the
-questions than after.
+as what is being reviewed (`Target`), what for (`Goal`), who is there
+(`Participants`), what the reviewer brings to it (`Background`, `Progress`),
+and then the exchange itself (`Discussion`). A plan puts `Notes` last because
+the steps are read in order and the notes qualify them before the close; a
+review's `Background` answers what the questions below depend on -- why the
+change exists -- and is read better before them. `Progress` is short and is
+where the reviewer is, so it is read before the exchange too.
 
-**A heading per case.** The review is the one kind that knows, before writing,
-what its notes are for. A reviewer reads a change in this order: the change
-came with a reason, then the reviewer reads it in some order and decides what
-to say, and only then is the author told anything. So the notes are four
-sections, one per stage:
+**`Progress` is a list, not a heading per case.** The review is the one kind
+that knows its material before writing, so a heading per case was tried:
+`Reading notes` for the reading order and what was checked, `Status` for the
+reviewer being done while others are not. They were dropped because the order
+the reviewer works in is not known until it is done, and a heading per case is
+one more thing for the writer to decide before writing a line. A box says it
+without a heading:
 
-- `## Background` -- why the change exists, as the reviewer had it (a chat
-  discussion, a design note), copied in to read the change against. `Target`
-  names the change; this says what it was made for.
-- `## Reading notes` -- the reading order, what was checked and found fine,
-  where the review stopped. Written while reading and picked up later.
-- `## Withheld` -- a remark the reviewer decided not to make, and why: it is
-  not a bug, it is out of scope, the author has enough on their hands.
-- `## Status` -- a record that the reviewer is done and the item stays open
-  until others finish; a record, not a question.
+- [ ] Read the parser changes first; the call sites after.
+- [x] Checked the error paths; a missing argument is a type error at the call.
+- [x] Ran the binary; the second subcommand still exits 0 with no input.
+- [ ] Reviewer's part done; waiting for the second reviewer.
+
+A plan's `Steps` are the same list used differently. A plan's step is done when
+the doer says so, and the doer is the plan's writer, and the order is the plan.
+A review's work has no fixed order -- the reviewer reads what they need to, in
+the order they need to, and runs what they need to -- so the order the boxes
+appear in says nothing more than the order they were written. A box is still
+worth it: it is ticked when that part of the work is done, and the last box is
+the review's own progress, which is what `Status` was for. "Waiting for the
+second reviewer" is a box, not a section.
+
+**What belongs in `Progress`, and what does not.** A box says something about
+the work: what was read, what was checked, what was run, how far the review
+has got. What the reviewer decided, and what they will not say, is not the
+work and is in `Discussion` -- see below. A box is one line and ticked or not;
+prose under it is what the comments say to put in a note, and there is no
+note.
 
 A reviewer does not have to decide whether a paragraph is a note or a question:
-the paragraph either fits one of the four or it does not, and one that does not
-is a remark the author could answer, said to the author. The test the template
-asks for is then "read the heading", not "weigh the sentence".
+it is `Background`, or a box in `Progress`, or it is not a note and is a remark
+the author could answer, said to the author. The test is then "is this a box,
+or a question", not "weigh the sentence".
 
 **What does not.** Anything that asks the author something goes in
 `Discussion` as a `Q<n>`. A question the reviewer asked themselves and answered
-for the record goes there too if the author could answer it; if the author
-could not, or the reviewer would not post it, its place is `Withheld` or a
-reading note -- either way, not a question. The boundary is the report's own:
-notes are not addressed to anyone, a question is.
+for the record goes there too if the author could answer it. A remark the
+reviewer decided not to make goes there as well, with the decision as its
+answer: whether to ask is a decision about that question, and the question and
+the decision about it belong in one place. Saying nothing, with nothing said
+about why, is not a note either. The report's own boundary stands: notes are
+not addressed to anyone, a question is -- and a remark not made is a question
+that was not asked.
 
-**Nothing in the tool reads it.** The sections are not sections `check` or
-`close` treats specially: no marker is exempt, nothing is counted, and any of
-them may be left out. A review with none of them is a valid review, as a plan
-without `Notes` is a valid plan. `explain kinds` lists them: `Sections:
-Target, Goal, Participants (optional), Background (optional), Reading notes
-(optional), Withheld (optional), Status (optional), Discussion`.
+**Nothing in the tool reads it.** Neither section is one `check` or `close`
+treats specially: `Progress` is not `Steps` to any command, its boxes are not
+counted, and `Background` has a marker like any other section. `explain kinds`
+lists them: `Sections: Target, Goal, Participants (optional), Background
+(optional), Progress, Discussion`.
 
 **The warning stays in the template.** `## Discussion`'s comment keeps the
 paragraph saying there is no note that stands on its own, with one sentence
-added to say where the reviewer's own context then goes. The rule is about
-the exchange, and its reason -- a remark someone else may answer belongs in
-the part of the file someone else reads -- is the reason the sections beside it
-exist.
+added to say where the reviewer's own context then goes: into `Background` or
+onto a box in `Progress`. The rule is about the exchange, and its reason -- a
+remark someone else may answer belongs in the part of the file someone else
+reads -- is the reason the section beside it exists.
 
-**The cost, named.** A section to put anything in can become a place where
-anything goes -- the report's own doubt. Four headings do not forbid it, since
-a writer who wants to write anything under a heading can. What they do is take
-away the default: material that fits none of them has no obvious place, and
-the nearest one is `Discussion`, which is where it belongs if the author could
-answer it. That is the gain the RFC asks for, not a guarantee.
+**The cost, named.** A list of boxes can become a place where anything goes --
+the report's own doubt, and one box can say anything. What the list does is
+take away the default: material that is not about the work has no box to go
+on, and the nearest place is `Discussion`, which is where it belongs if the
+author could answer it. That is the gain the RFC asks for, not a guarantee.
 
-**The headings are the report's, not a new split.** The first two and the
-fourth are the report's own cases. The report also has "an analysis I did to
-answer my own question that I decided not to post", which is `Withheld` when
-the reason was not to post it and `Reading notes` when it was simply worked
-through. The report asked for one `Notes`; the four are the RFC's own
-addition, on the grounds that headings take away the default the report
-doubted.
+**The shapes are the report's, not a new split.** The report's own cases are
+the background, the reading order, the approval held open, and the analysis
+not posted. The background is `Background`; the reading order and the approval
+held open are boxes in `Progress`; the analysis is a question, and the decision
+not to post it is its answer, in `Discussion`. The report asked for one
+`Notes`; the RFC's addition is that the work is a list of boxes rather than
+prose under headings.
 
-**The cost, the other way.** Four optional sections are four headings to skip
-in a review that uses one of them, and the template is longer. A review with
-one note has to pick a heading for it before writing a line. That is weighed
-against the review the report describes, where the items use more than one
-case, and against the alternatives below, where one `Notes` says what each
-paragraph is in the writer's own words.
+**The cost, the other way.** A review that read one file writes a checkbox
+where a line would do, so `Progress` on a small review reads as a form. That is
+weighed against the review the report describes, where the work has several
+parts and no order the template could know, and against the alternatives
+below, where one `Notes` says what each paragraph is in the writer's own
+words.
 
 ## Alternatives
 
@@ -173,22 +199,36 @@ in the template says a paragraph is missing, so the section that holds
 anything tends to hold whatever came last.
 
 **One `Notes` section, and the template tells the writer how to classify.**
-The report's shape, with a comment that says which of the four cases goes
-where. It loses because the classification is then the writer's to apply to
-prose already written: a paragraph that fits two cases or none is read again
-and moved, and the heading the reader sees is a choice rather than a fact. A
-heading says the same thing the comment would have said, without the writer
-having to be told.
+The report's shape, with a comment that says which case goes where. It loses
+because the classification is then the writer's to apply to prose already
+written: a paragraph that fits two cases or none is read again and moved, and
+the heading the reader sees is a choice rather than a fact. A heading says the
+same thing the comment would have said, without the writer having to be told.
 
-**Make any of them required.** A review with questions and none of the four is
+**A heading per case for the work: `Reading notes` and `Status`.** The
+version this RFC first took. It loses because the order the reviewer works in
+is not known until it is done, so the headings are a classification the writer
+makes after writing rather than a form filled in before. A list of boxes asks
+for the same thing without a heading to choose.
+
+**Call the list `Reading` and keep it to reading.** The report's cases are
+mostly reading, and "reading" says more than "progress". It loses because a
+review also runs the change and checks a path by hand; a box saying that the
+binary was run is not a reading, and a section named `Reading` with it in is a
+name that lies.
+
+**Make `Background` required.** A review with questions and no background is
 the common case, and the plan template already treats its `Notes` as optional;
-making any of them required would have a writer write "none" to satisfy a
-heading.
+making `Background` required would have a writer write "none" to satisfy a
+heading. `Progress` is not marked optional, but it can be one box: what makes it
+not optional is that a review is what is left of it.
 
 **Put them after `Discussion`, as in a `plan`.** It is symmetric with the one
 other template that has notes, and a reader who knows a plan finds them where
 they expect to. It loses because the plan's `Notes` follows the steps and
-speaks to them, while a review's notes precede the exchange they were for.
+speaks to them, while a review's `Background` answers what the exchange is
+about and is read better before it. `Progress` could go either side; it goes
+with `Background`.
 
 **A kind of its own for the notes.** The report's material could be made
 first class -- a `review`-notes kind with its own name, so that `tree` and
@@ -198,23 +238,21 @@ kind is a shape that stands alone.
 
 ## Open questions
 
-- *Do the notes belong before `Discussion` or after it?* The design says
-  before, and the alternative above says why not after. To be settled by a
-  writer using the template for a review with both.
-- *Do four headings hold, or do they fold back?* The doubt the report raises
-  is answered by headings rather than by a rule; whether they keep answering
-  it is what the next few reviews say. A heading that is never used is a
-  heading that is not there, and one `Notes` is where the rest go if that
-  happens.
-- *Is `Status` a section at all?* The item already says, by being in
-  `backlog/open/`, that it is open; `Status` says why it is open when the
-  reviewer has nothing left to ask. Read alone it says nothing, and a reader
-  who is not the reviewer may read it as the review being paused.
+- *Do the two sections belong before `Discussion` or after it?* The design
+  says before, and the alternative above says why not after. To be settled by
+  a writer using the template for a review with both.
+- *Is `Progress` a list at all, or one `Notes`?* The list is the RFC's answer
+  to the doubt that a section holds anything. Whether a review's work has
+  boxes the way a plan has steps is what the next few reviews say; a review
+  with one box would say no.
+- *Is `Progress` required when it may be one box?* A review that read one file
+  has one box. Leaving it out is what the report did, and what it wants to
+  stop doing.
 - *What separates a note from a question the reviewer asked themselves?* The
   report's own doubt. The design draws the line at "addressed to someone": a
-  question is addressed and goes in `Discussion`, a note is not and goes under
-  one of the four headings. To be checked against the next few review items
-  written here.
+  question is addressed and goes in `Discussion`, a note is not and is
+  `Background` or a box in `Progress`. To be checked against the next few
+  review items written here.
 
 ## Outcome
 

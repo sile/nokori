@@ -140,7 +140,14 @@ fn create_writes_the_review_template() {
         "review",
         "check-the-parse",
         "# Review:",
-        &["## Target", "## Goal", "## Participants", "## Discussion"],
+        &[
+            "## Target",
+            "## Goal",
+            "## Participants",
+            "## Background",
+            "## Progress",
+            "## Discussion",
+        ],
     );
     // A review is an exchange: the template has to show how one is written,
     // since the shape is the only thing separating it from the other kinds.
@@ -157,10 +164,23 @@ fn create_writes_the_review_template() {
         "{content}"
     );
     // The goal comes after the target, so a reader knows what is reviewed
-    // before what it is being reviewed for.
+    // before what it is being reviewed for. `Background` and `Progress` are
+    // optional and come after `Participants` and before the exchange, so what
+    // the reviewer brings is read before the questions.
     let target = content.find("## Target").expect("no target section");
     let goal = content.find("## Goal").expect("no goal section");
+    let participants = content.find("## Participants").expect("no participants section");
+    let background = content.find("## Background").expect("no background section");
+    let progress = content.find("## Progress").expect("no progress section");
+    let discussion = content.find("## Discussion").expect("no discussion section");
     assert!(target < goal, "{content}");
+    assert!(goal < participants, "{content}");
+    assert!(participants < background, "{content}");
+    assert!(background < progress, "{content}");
+    assert!(progress < discussion, "{content}");
+    // A box is what `Progress` is made of, and the template shows the empty
+    // box the writer will tick.
+    assert!(content.contains("- [ ]"), "{content}");
 }
 
 #[test]

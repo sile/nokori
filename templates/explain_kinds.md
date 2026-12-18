@@ -103,7 +103,7 @@ The difference from `plan` is the same thing from the other side. A plan's
 steps are ordered by whoever wrote them and ticked by that person; a review's
 questions are answered by somebody else, and the answer comes when it comes.
 
-Sections: Target, Goal, Participants (optional), Discussion.
+Sections: Target, Goal, Participants (optional), Background (optional), Progress (optional), Discussion.
 
 `Participants` names the people whose names appear on the entries, and it is
 where a name is added when somebody new joins: a review is often written by

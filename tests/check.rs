@@ -195,7 +195,7 @@ fn review_with_the_discussion_comment(name: &str) -> (std::path::PathBuf, String
         .find(|n| n != "README.md")
         .expect("create made no item");
     let item = format!("backlog/open/{name}");
-    let body = "# Review: x\n\n## Target\n\nThe change.\n\n## Goal\n\nDecide.\n\n\
+    let body = "# Review: x\n\n## Target\n\nThe change.\n\n\
                 ## Discussion\n\n<!-- NOKORI_TODO: the review itself. -->\n\n## Outcome\n\n";
     std::fs::write(dir.join(&item), body).expect("failed to write item");
     (dir, item)

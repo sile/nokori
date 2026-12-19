@@ -85,8 +85,7 @@ review
 ======
 
 What a reviewer has to say about one change before it lands, kept as the
-exchange it was: numbered questions with the answers under them, and a goal
-that says what the review was for.
+exchange it was: numbered questions with the answers under them.
 
 Write one when the review is worth more than a comment on the change: when a
 question has to be asked and answered, when the answer changes what the next
@@ -103,7 +102,7 @@ The difference from `plan` is the same thing from the other side. A plan's
 steps are ordered by whoever wrote them and ticked by that person; a review's
 questions are answered by somebody else, and the answer comes when it comes.
 
-Sections: Target, Goal, Participants (optional), Background (optional), Progress (optional), Discussion.
+Sections: Target, Participants (optional), Background (optional), Progress (optional), Discussion.
 
 `Participants` names the people whose names appear on the entries, and it is
 where a name is added when somebody new joins: a review is often written by

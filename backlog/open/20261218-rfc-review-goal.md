@@ -8,7 +8,7 @@ whether the change may land -- or whatever the exchange turns out to be about
 -- and a `Goal` written on top of that says `Target` again in other words.
 
 Without `Goal`, a review has `Target`, `Participants (optional)`,
-`Background (optional)`, `Progress`, `Discussion`. `Outcome` answers the
+`Background (optional)`, `Progress (optional)`, `Discussion`. `Outcome` answers the
 review itself rather than a goal written at the top: what the exchange came
 to, and where the review stands (landed, did not land, understood, waiting).
 `check` and `close` do not change.
@@ -41,13 +41,14 @@ and ends up understanding how it is shaped is the same review, not a review
 that discovered it was asking the wrong question. Writing that down as a goal
 that must not move makes the ordinary case look like a mistake.
 
-A specific, fixed goal is what a `plan` is for. `plan` has a `Goal` because
-the work is settled before it starts: what to do is chosen, the steps follow
-from it, and the goal tells the steps apart from a wish. A `review` has no
-such goal -- the reviewer is asked to look, and what the looking comes to is
-what the exchange is for. A review with a fixed goal, "find anything that
-breaks the public API", is a review doing a `plan`'s job, and it would read
-better as one.
+A `plan` has a `Goal`, and the name hides that it is a different thing. A
+plan's `Goal` is the state that says the plan is finished -- something a
+reader can check -- because the work is settled before it starts and the
+goal is what the steps are steps to. A `review`'s `Goal` is what the review
+is for, which is a sentence about intent rather than a state; nothing a
+reader can check says the review is done, because what the questions come to
+is not known until they are answered. So the two sections share a name and
+not a job, and taking `Goal` out of `review` leaves `plan`'s where it is.
 
 `Goal` is the section most likely to be copied from the change it reviews.
 The change's own goal is in its `plan` or `rfc`, and a review that repeats it
@@ -68,7 +69,8 @@ comment -- the paragraph about a goal that does not change, and about a review
 whose goal has to change being a new review -- is deleted with it.
 
 The sections a `review` has, then: `Target`, `Participants (optional)`,
-`Background (optional)`, `Progress`, `Discussion`, and `Outcome` at the close.
+`Background (optional)`, `Progress (optional)`, `Discussion`, and `Outcome` at
+the close.
 `Target` stays first: a reader needs to know what is being reviewed before
 anything said about it.
 
@@ -81,7 +83,8 @@ says a verdict is written only if the goal asked for one; it says instead that
 a review that found nothing wrong has still come to something.
 
 **`explain kinds`** loses `Goal` from the `review` line: `Sections: Target,
-Participants (optional), Background (optional), Progress, Discussion`. The
+Participants (optional), Background (optional), Progress (optional),
+Discussion`. The
 `review` prose that says a goal says what the review was for is rewritten to
 say what the exchange came to.
 
@@ -91,13 +94,14 @@ any command asks for.
 **The question of where what a review is for is written** is not the same as
 asking what the review is for at all. A review that was asked to do one thing
 -- look only at the public API -- says so in `Target` or in `Participants`,
-where the person's role is named, and the exchange goes on from there. If a
-review keeps being opened for one stated purpose, that purpose is a `plan`.
+where the person's role is named, and the exchange goes on from there.
 
-**The border with `plan`.** A review with a clear goal is not a review: it is
-a `plan`, where the goal was settled before the work. Removing `Goal` from
-`review` leaves that border cleaner: a review has no goal to write, so a
-review that has one is a `plan`.
+**The border with `plan` does not move.** A `review` is an exchange with
+somebody else and a `plan` is work whose doer is the writer; that is what
+`explain kinds` says, and removing `Goal` neither says anything about it nor
+asks a review with one purpose to become a plan. A review opened for one
+question is still written as a review -- the question is a `Q1` -- and its
+`Outcome` says what the answer was. That case is left open below.
 
 ## Alternatives
 
@@ -111,7 +115,8 @@ not. It also makes the review say the author's goal, not the reviewer's.
 **Keep `Goal`, and make it the reviewer's goal.** A sentence in the reviewer's
 voice: "I want to know whether this can land". This is the current template,
 and it loses as above: the sentence is what being a review means, and it says
-`Target` again. A reviewer who has a specific goal has a plan, not a review.
+`Target` again. A review always wants the same thing -- to know whether the
+change is what it says -- and the sentence adds nothing to `Target`.
 
 **Keep `Goal` and relax it: it may change as the exchange goes on.** The
 template would say the goal can be rewritten as the picture of the change
@@ -143,16 +148,18 @@ bump the review template says `Target` should not absorb.
 - *Does anything still need a goal in a review?* A review opened to ask one
   question ("does this change the public API?") is a review whose purpose is a
   single question. Whether that is a `review` with the question in `Target`
-  and the answer in `Discussion`, or a `plan`, is to be settled by the first
-  one written.
+  and the answer in `Discussion`, or work for a `plan`, is to be settled by
+  the first one written. Removing `Goal` does not decide it: the question is
+  what `review` is an exchange for, not what a section is called.
 - *Is `Target` enough to say what is being reviewed?* Without `Goal`, `Target`
   is the only place a reader learns the scope of the review. Whether a
   sentence of scope there is enough -- or whether the scope is a question in
   `Discussion` -- is to be checked against the next few review items.
-- *Do the other kinds want a `Goal`?* `plan` has one and `rfc` has a `Summary`
-instead. If the argument is that a goal is what says when the work is done,
-rather than what the work is for, the same question then applies to `plan`.
-  Not decided here.
+- *Do the other kinds want a `Goal`?* `plan` has one, and it is a different
+  thing from the one `review` had: the state a plan is finished in, which a
+  reader can check. `rfc` has a `Summary` instead. Nothing here changes
+  `plan`'s, and whether the two should be named differently is not decided
+  here.
 
 ## Outcome
 

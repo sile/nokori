@@ -56,9 +56,10 @@ on a `review` cannot tell which of the two it is, and often it is neither.
 
 The section has been a doubt since reviews were first written with the
 template: what is for whose goal was not settled when the kind was added.
-It is written down here as its own RFC, apart from the one that adds
-`Background` and `Progress` to `review`, because it is about the contract
-of `Goal` and not about where the reviewer's context goes.
+It is written down here as its own RFC, apart from
+[20261218-rfc-review-notes-section.md](../closed/20261218-rfc-review-notes-section.md),
+the one that adds `Background` and `Progress` to `review`, because it is
+about the contract of `Goal` and not about where the reviewer's context goes.
 
 ## Design
 

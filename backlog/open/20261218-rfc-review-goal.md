@@ -70,26 +70,64 @@ whose goal has to change being a new review -- is deleted with it.
 
 The sections a `review` has, then: `Target`, `Participants (optional)`,
 `Background (optional)`, `Progress (optional)`, `Discussion`, and `Outcome` at
-the close.
-`Target` stays first: a reader needs to know what is being reviewed before
-anything said about it.
+the close. `Target` stays first: a reader needs to know what is being
+reviewed before anything said about it.
+
+A review of a fix, opened with those sections, reads like this -- and nothing
+in it is missing a `Goal`:
+
+    ## Target
+
+    PR #12: `parse` returns an error instead of panicking on empty input.
+    I looked at the diff, its tests, and the call sites that pass user input
+    to `parse`; the CLI's argument handling is out of scope.
+
+    ## Progress
+
+    - [x] Read the diff and the tests.
+    - [x] Ran the binary with no arguments; it exits 1 with "empty input".
+    - [ ] Read the call sites that pass user input to `parse`.
+
+    ## Discussion
+
+    ### Q1
+
+    > what happens if `input` is only whitespace? the new guard only checks
+    > `is_empty()`.
+    > (by reviewer)
+
+    it goes through the parser and panics on `split_first`; the guard should
+    trim first.
+    (by author)
+
+What the review covers is the scope sentence of `Target` -- the diff, its
+tests, the call sites, and what is out of scope -- and what it came to is in
+`Outcome` at the close. That is what a `Goal` would say in the same file, in
+other words.
 
 **`Outcome` answers the review, not a goal.** It says what the exchange came
-to, and where the review stands: the change landed or did not; the review was
-to understand how the change is shaped, and now the reviewer can say what it
-is; the review asked and was not answered. The template's `Outcome` comment
-loses the sentence that says to answer the goal in its terms, and the one that
-says a verdict is written only if the goal asked for one; it says instead that
-a review that found nothing wrong has still come to something.
+to, and where the review stands: the change landed or did not; the reviewer
+can now say how the change is shaped; the review asked and was not answered.
+The template's `Outcome` comment loses the two paragraphs that lean on a goal
+-- "Answer the goal ... in the terms the goal was written in" and "a verdict
+only if the goal asked for one" -- and says instead what the outcome is:
+where the exchange came to, as a fact at the close, with a verdict in it only
+when there is one to give. A review that found nothing wrong has still come to
+something, and that something is what this section states.
 
 **`explain kinds`** loses `Goal` from the `review` line: `Sections: Target,
 Participants (optional), Background (optional), Progress (optional),
-Discussion`. The
-`review` prose that says a goal says what the review was for is rewritten to
-say what the exchange came to.
+Discussion`. Its opening sentence, "numbered questions with the answers under
+them, and a goal that says what the review was for", drops the goal and says
+what the exchange came to instead: what a reviewer has to say about one
+change before it lands, kept as the exchange it was.
 
 **`check` and `close` do not change.** `Goal` is an ordinary section, not one
-any command asks for.
+any command asks for. The tests change where they name it: the review
+template test in `tests/create.rs` asserts the sections and their order, and
+loses `## Goal` from both; a review fixture in `tests/check.rs` has a `Goal`
+section that would be dropped as well, since the fixture is meant to be a
+review of the shape the template gives.
 
 **The question of where what a review is for is written** is not the same as
 asking what the review is for at all. A review that was asked to do one thing
@@ -141,7 +179,10 @@ template is read as required even when `check` does not ask for it.
 change and how much of it is covered; a sentence about what the reviewer is
 looking for goes there. It loses because `Target` is what the change is,
 not what the review is for, and a sentence that mixes them is the same
-bump the review template says `Target` should not absorb.
+bump the review template says `Target` should not absorb. The design does let
+`Target` carry the one thing a review is asked to do -- look only at the
+public API -- because that is a line about the scope of the review, which is
+what `Target` already says.
 
 ## Open questions
 
@@ -152,9 +193,10 @@ bump the review template says `Target` should not absorb.
   the first one written. Removing `Goal` does not decide it: the question is
   what `review` is an exchange for, not what a section is called.
 - *Is `Target` enough to say what is being reviewed?* Without `Goal`, `Target`
-  is the only place a reader learns the scope of the review. Whether a
-  sentence of scope there is enough -- or whether the scope is a question in
-  `Discussion` -- is to be checked against the next few review items.
+  is the only place a reader learns the scope of the review: a sentence of
+  scope there is the design, and the alternative above says why it is not
+  asked to carry the purpose as well. Whether a sentence of scope is enough
+  in practice is to be checked against the next few review items.
 - *Do the other kinds want a `Goal`?* `plan` has one, and it is a different
   thing from the one `review` had: the state a plan is finished in, which a
   reader can check. `rfc` has a `Summary` instead. Nothing here changes

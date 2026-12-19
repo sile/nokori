@@ -23,28 +23,6 @@ points from.
 
 Delete this comment once the target is here. -->
 
-## Goal
-
-<!-- NOKORI_TODO: what this review is for, in a form that says when it is
-done.
-
-Not every review ends in a verdict, and the goal is what says which kind this
-one is. "Decide whether this may land" is a review that ends in a yes or a no;
-"understand how the parser rewrite is shaped" is a review that ends when the
-reviewer can say what it is; a review asked to look for a class of problem --
-anything that breaks the public API, say -- ends when that class is either
-found or ruled out.
-
-The goal is the one thing here that is not expected to change. The discussion
-below grows, answers arrive, and the next question follows from the last;
-through all of that the goal stays put, because nothing in a review tends to
-make its author want a different one. Nothing enforces that -- rewrite it if
-you must -- but a review whose goal has to change is a review that discovered
-it was asking the wrong question, and the answer to that is a new review
-citing this one, not a rewritten goal.
-
-Delete this comment once the paragraph is here. -->
-
 ## Participants
 
 <!-- NOKORI_TODO: (optional) who is in the review, so that the names on the
@@ -186,9 +164,10 @@ Those sections may be rewritten as long as the item is open, as often as the
 understanding changes. What they may not become is a description of work
 already done.
 
-Answer the goal: say what the review came to, in the terms the goal was
-written in. "It landed", "it did not land, and this is why", "it is shaped
-like this and I now know why" -- which one is right is what `Goal` decided.
+Say what the review came to, as a fact at the close: "it landed", "it did not
+land, and this is why", "it is shaped like this and I now know why". A verdict
+is one of those sentences when there is one to give; a review that found
+nothing wrong has still come to something, and this is where it says so.
 
 A question left open is answered here too: who it was asked of, what they
 said if they said anything, and that they did not. That is not a defect in the
@@ -198,10 +177,6 @@ this is where it says so.
 What the review found that outlived it -- a follow-up nobody has filed, a
 thing worth doing one day -- is said here as a fact, and a new item is opened
 for anything that needs doing. This file does not become that item.
-
-Say whether the review ended in a verdict only if the goal asked for one. A
-review written to understand a change has no verdict to give, and an `Outcome`
-that forces one reads as a review that did not do what it was for.
 
 To refer to another item, link it:
 [20261114-bug-empty-input](../closed/20261114-bug-empty-input.md). Link only an item

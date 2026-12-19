@@ -142,7 +142,6 @@ fn create_writes_the_review_template() {
         "# Review:",
         &[
             "## Target",
-            "## Goal",
             "## Participants",
             "## Background",
             "## Progress",
@@ -163,12 +162,11 @@ fn create_writes_the_review_template() {
         content.contains("may be empty while the review is being read"),
         "{content}"
     );
-    // The goal comes after the target, so a reader knows what is reviewed
-    // before what it is being reviewed for. `Background` and `Progress` are
-    // optional and come after `Participants` and before the exchange, so what
-    // the reviewer brings is read before the questions.
+    // The target comes first, so a reader knows what is reviewed before
+    // anything said about it. `Background` and `Progress` are optional and
+    // come after `Participants` and before the exchange, so what the reviewer
+    // brings is read before the questions.
     let target = content.find("## Target").expect("no target section");
-    let goal = content.find("## Goal").expect("no goal section");
     let participants = content
         .find("## Participants")
         .expect("no participants section");
@@ -179,8 +177,7 @@ fn create_writes_the_review_template() {
     let discussion = content
         .find("## Discussion")
         .expect("no discussion section");
-    assert!(target < goal, "{content}");
-    assert!(goal < participants, "{content}");
+    assert!(target < participants, "{content}");
     assert!(participants < background, "{content}");
     assert!(background < progress, "{content}");
     assert!(progress < discussion, "{content}");

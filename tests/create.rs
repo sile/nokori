@@ -169,10 +169,16 @@ fn create_writes_the_review_template() {
     // the reviewer brings is read before the questions.
     let target = content.find("## Target").expect("no target section");
     let goal = content.find("## Goal").expect("no goal section");
-    let participants = content.find("## Participants").expect("no participants section");
-    let background = content.find("## Background").expect("no background section");
+    let participants = content
+        .find("## Participants")
+        .expect("no participants section");
+    let background = content
+        .find("## Background")
+        .expect("no background section");
     let progress = content.find("## Progress").expect("no progress section");
-    let discussion = content.find("## Discussion").expect("no discussion section");
+    let discussion = content
+        .find("## Discussion")
+        .expect("no discussion section");
     assert!(target < goal, "{content}");
     assert!(goal < participants, "{content}");
     assert!(participants < background, "{content}");

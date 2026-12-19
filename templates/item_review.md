@@ -72,6 +72,40 @@ in it has no entries that would be ambiguous without it.
 Delete this comment once the list is here, or the whole section if there is
 nobody to list. -->
 
+## Background
+
+<!-- NOKORI_TODO: why the change exists, and what a reader needs to follow
+what is below -- the chat that asked for it, the issue, the log, the
+measurement, the paragraph from the code around it. A fact about the change
+itself goes in `Target`; anything gathered to understand it goes here.
+
+Most reviews do not need this section: a change whose `Target` says enough on
+its own leaves it out, the way a `plan` leaves out its `Notes`.
+
+Delete this comment once the section is here, or the whole section if there is
+nothing to say. -->
+
+## Progress
+
+<!-- NOKORI_TODO: (optional) what the reviewer has done so far, as boxes, and
+how far the review has got. A review with nothing to track leaves the section
+out.
+
+    - [ ] Read the parser changes first; the call sites after.
+    - [x] Checked the error paths; a missing argument is a type error at the call.
+    - [ ] Reviewer's part done; waiting for the second reviewer.
+
+The work is not only reading: a review runs the change, checks a path by
+hand, follows a call to its caller. The order is the reviewer's -- a review
+has no fixed order to do its work in, so the boxes are as many and as ordered
+as the review's work is, and a review with one thing to do has one box.
+
+A box is one line and is ticked or not. Anything that asks the author
+something is not a box: it goes in `Discussion` as a question.
+
+Delete this comment once the boxes are here, or the whole section if there is
+nothing to track. -->
+
 ## Discussion
 
 <!-- NOKORI_TODO: the review itself: numbered questions, with the answers
@@ -114,7 +148,10 @@ name off loses the one thing worth writing down.
 For the same reason there is no note that stands on its own: a remark that
 needs no answer is a question you asked yourself, written the same way as any
 other and answered by you. An entry with no question has nobody to name, and
-those are the entries most likely to gather a second voice.
+those are the entries most likely to gather a second voice. What the reviewer
+brings of their own -- why the change exists, what has been done so far --
+goes above, in `Background` or onto a box in `Progress`; this section holds the
+exchange.
 
 There is no date on an entry. The file's name has the day the review was
 written, and the entries are in the order they were made.

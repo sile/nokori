@@ -4,37 +4,28 @@
 
 When `backlog/closed/` has grown too big to read, the user files it away as
 a directory of its own, and the closed items of the next batch go into a
-fresh one. A group is a directory that holds a `closed/` and nothing else:
-
-```
-backlog/
-├── open/
-├── closed/
-├── 2026/closed/
-└── 2027/closed/
-```
-
-or, when the groups are kept under one directory,
+fresh one. A group is a directory that holds a `closed/` and nothing else,
+and the groups are kept under one `backlog/archive/` directory:
 
 ```
 backlog/
 ├── open/
 ├── closed/
 └── archive/
-    ├── 2026/closed/
-    └── 2027/closed/
+    ├── 20261225/closed/
+    └── 20270101/closed/
 ```
 
-Both arrangements are the design; which one, and the names of the groups, are
-the user's. What changes is that a closed item need not be in
-`backlog/closed/` to be an item, and every command that reads a closed item
-looks in each group as well.
+The group is named by the day it is filed, `YYYYMMDD`, as an item's name is.
+What changes is that a closed item need not be in `backlog/closed/` to be an
+item, and every command that reads a closed item looks in each group as
+well.
 
-Nothing already in place moves, no directory is added beside `open/` and
-`closed/`, and `create`, `close` and the rest of the flow are what they are
-today. The change is for a backlog that has outgrown one directory, and
-there is no size at which it is made for the user: the tool does not count
-items and does not pick a group.
+Nothing already in place moves, `open/` and `closed/` stay where they are,
+and `create`, `close` and the rest of the flow are what they are today. The
+change is for a backlog that has outgrown one directory, and there is no
+size at which it is made for the user: the tool does not count items, and
+the command that files a group away is run by the user.
 
 ## Motivation
 
@@ -69,32 +60,33 @@ nobody may repair. Whatever the change is, the old `closed/` stays where it is.
 
 ## Design
 
-**A group is a directory whose only child is `closed/`.** A closed item is
-then at one of two depths: `backlog/closed/<name>.md`, as it is today, or
-`backlog/<group>/closed/<name>.md` for a group directly under `backlog/`, or
-`backlog/<dir>/<group>/closed/<name>.md` when the groups are kept under one
-directory. A group holds no `open/` -- the open side does not grow, and an
-open item is found from the one `backlog/open/`. A group holds no `README.md`
-of its own, for the same reason the years in the earlier proposal had none.
+**A group is `backlog/archive/<YYYYMMDD>/closed/`.** A closed item is then at
+one of two places: `backlog/closed/<name>.md`, as it is today, or
+`backlog/archive/<group>/closed/<name>.md`. `archive/` is the one directory
+beside `open/` and `closed/` that holds the groups. A group holds no `open/`
+-- the open side does not grow, and an open item is found from the one
+`backlog/open/`. A group holds no `README.md` of its own.
 
-**`is_item_path` accepts both depths.** In `src/item.rs`, a path is an item
+**`is_item_path` accepts both places.** In `src/item.rs`, a path is an item
 when it is `backlog/open/<name>.md`, `backlog/closed/<name>.md`, or a path to
-`<name>.md` inside a `closed/` that is inside a group of either shape. The
-name rule is the one it is today: `YYYYMMDD-<kind>-<slug>.md`.
+`<name>.md` inside a `closed/` that is inside a group of `archive/`. The name
+rule is the one it is today: `YYYYMMDD-<kind>-<slug>.md`.
 
-**A group is named by the user, and `nokori` reads it from the path.** There
-is no setting, no list of groups and no year: a directory with a `closed/` in
-it is a group, and what it is called says what the user wants it to say. A
-year, a quarter or a word like `archive` is a name, not a rule.
+**A group is named for the day it is filed, and `nokori` reads it from the
+path.** There is no setting and no list of groups: a directory with a
+`closed/` in it under `archive/` is a group. The name is `YYYYMMDD`, the day
+of the run that filed it, so the user does not pick a name and the groups
+sort by day. Filing twice on one day is refused -- a group named for the day
+already there is not merged into, since two archives on one day is more than
+the purpose asks. Naming a group by hand is not in this change.
 
-**A command files the group away; nothing is moved for the user.** The old
-`closed/` is moved into a group by a command of the tool, not by hand: a
-hand-written `mv` is easy to get wrong. The command takes the name of the
-group and moves `closed/` into it as its `closed/`, leaving `open/` where it
-is. The command's name is open; `nokori archive` is the first form
-considered. The command is run when the user decides the directory has grown;
-nothing calls it for them, and a run that names a group that is already
-there is refused rather than merged into.
+**`nokori archive` files the group away; nothing is moved for the user.**
+The old `closed/` is moved into a group by `nokori archive`, not by hand: a
+hand-written `mv` is easy to get wrong. It takes no argument: the group is
+named from the day of the run, and `closed/` moves into
+`backlog/archive/<YYYYMMDD>/closed/`, leaving `open/` where it is. The command
+is run when the user decides the directory has grown; nothing calls it for
+them.
 
 **No link check is made by the move.** Moving `closed/` into a group breaks
 the links that open items hold to the moved closed ones (`../closed/<name>.md`
@@ -118,11 +110,12 @@ user put `closed/`.
 **Links keep the shape they have.** A link is still a path from the directory
 the item is in. A link between two items in the same group is a bare name, as
 it was between two items in `backlog/closed/`. A link from an item in a
-group to an item in `backlog/open/` is `../../open/<name>.md`; a link from an
-open item to an older item is written against the path the target has, which
-is what the rules already say -- the path the writer wrote is resolved, not
-looked up by name. The rules in `nokori explain references` do not change:
-what they talk about is a relative path from the item that holds the link.
+group to an item in `backlog/open/` is `../../../open/<name>.md`; a link from
+an open item to an older item is written against the path the target has,
+which is what the rules already say -- the path the writer wrote is resolved,
+not looked up by name. The rules in `nokori explain references` do not
+change: what they talk about is a relative path from the item that holds the
+link.
 
 **`check` reads every group.** A link whose target is an item in another
 group is resolved through the path the writer wrote; a target that is in a
@@ -169,19 +162,6 @@ something is the way it is.
 
 ## Open questions
 
-- **Where the groups go: beside `closed/` or in one directory under it?**
-  `backlog/<group>/closed/` keeps the group at the same level as the two
-  states, one directory down from `backlog/`; `backlog/archive/<group>/closed/`
-  keeps `backlog/` to `open/`, `closed/` and one `archive/`, at the cost of a
-  level and of the tool naming the idea of an archive. Either can be read,
-  and the shape to prefer is the one a listing of `backlog/` can be read in.
-- **Is a command needed to file a group away?** Yes: moving `closed/` into a
-  group by hand is a `mv` that is easy to get wrong. The command exists; its
-  name is the question -- `archive` is a first form, and the name is to say
-  the move (the closed items are filed under a group) rather than a concept
-  the tool does not otherwise have. The move makes no link check (see
-  Design): a break it makes is in an open item, which `check` reports and
-  the writer repairs later.
 - **Do the references and the check have to change with it?** The commands
   that look for a closed item by name (`tree`, `forest`, `check`, `close`)
   read every group, and `nokori explain references` takes the change lightly

@@ -139,6 +139,37 @@ fn feedback_reads_the_words_from_a_file() {
 }
 
 #[test]
+fn feedback_takes_the_options_before_the_path() {
+    // The usage line shows `[OPTIONS] <PATH>`, so that order has to work.
+    let there = repo_with_backlog("options-first");
+    let out = nokori(&there, &["feedback", "-m", "words before the path", "."]);
+    assert!(out.status.success(), "feedback failed: {out:?}");
+
+    let (_, content) = written(&there);
+    assert!(content.contains("words before the path"), "{content}");
+
+    let there = repo_with_backlog("file-first");
+    let words = there.join("words.md");
+    std::fs::write(&words, "  from a file before the path\n\n").expect("failed to write the words");
+    let out = nokori(
+        &there,
+        &[
+            "feedback",
+            "--file",
+            words.to_str().expect("non-UTF-8 path"),
+            ".",
+        ],
+    );
+    assert!(out.status.success(), "feedback failed: {out:?}");
+
+    let (_, content) = written(&there);
+    assert!(
+        content.contains("\nfrom a file before the path\n"),
+        "{content}"
+    );
+}
+
+#[test]
 fn feedback_reads_the_words_from_standard_input() {
     let there = repo_with_backlog("stdin");
     let out = nokori_with_stdin(&there, &["feedback", "."], "said on a pipe\n");

@@ -263,6 +263,42 @@ fn the_walk_follows_the_links_an_item_holds() {
 }
 
 #[test]
+fn the_walk_stops_at_a_closed_item_and_counts_what_it_left() {
+    let items = vec![
+        item(
+            "backlog/open/20250103-bug-now.md",
+            &["backlog/closed/20250102-bug-before.md"],
+        ),
+        item(
+            "backlog/closed/20250102-bug-before.md",
+            &["backlog/closed/20250101-bug-first.md"],
+        ),
+        item("backlog/closed/20250101-bug-first.md", &[]),
+    ];
+
+    let tree = nokori::Tree::of(
+        &[std::path::Path::new("backlog/open/20250103-bug-now.md")],
+        &items,
+    )
+    .expect("the item is in the set");
+    assert_eq!(
+        tree.as_str(),
+        "open/20250103-bug-now\n└── closed/20250102-bug-before (+1 not walked)\n"
+    );
+
+    let tree = nokori::Tree::with_closed_hops(
+        &[std::path::Path::new("backlog/open/20250103-bug-now.md")],
+        &items,
+        1,
+    )
+    .expect("the item is in the set");
+    assert_eq!(
+        tree.as_str(),
+        "open/20250103-bug-now\n└── closed/20250102-bug-before\n    └── closed/20250101-bug-first\n"
+    );
+}
+
+#[test]
 fn the_walk_refuses_an_item_that_is_not_in_the_set() {
     let error = nokori::Tree::of(
         &[std::path::Path::new("backlog/open/20250101-bug-x.md")],

@@ -561,6 +561,12 @@ fn close_item(file: &str) -> Result<(PathBuf, Vec<PathBuf>), String> {
 }
 
 fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
+    let closed_hops: usize = noargs::opt("closed-hops")
+        .ty("N")
+        .doc("How many hops of links out of a closed item to follow. With none, none are followed.")
+        .default("0")
+        .take(&mut args)
+        .then(|a| a.value().parse())?;
     // Any number of items, in the order given. The name says `[ITEM]...` for
     // the help text, as `noargs` spells zero or more; a missing first one is
     // not an error, since the run without one is the run that walks every open
@@ -602,7 +608,7 @@ fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
         println!();
     }
 
-    let tree = nokori::tree_command(&files, &items)?;
+    let tree = nokori::tree_command(&files, &items, closed_hops)?;
 
     // Written in one go through a locked handle. A run with no argument walks
     // every open item, and its text can be long enough that one `write_all` is

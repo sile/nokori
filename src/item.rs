@@ -39,12 +39,14 @@ pub fn state_label(path: &Path) -> String {
         .file_name()
         .and_then(|name| name.to_str())
         .unwrap_or("");
-    let state = if path.parent() == Some(Path::new(CLOSED_DIR)) {
-        "closed"
-    } else {
-        "open"
-    };
+    let state = if is_closed(path) { "closed" } else { "open" };
     format!("{state}/{}", item_label(name))
+}
+
+/// Says whether an item's path is in `backlog/closed/`: the directory is the
+/// item's state, the same thing the line's `open/` or `closed/` prefix says.
+pub fn is_closed(path: &Path) -> bool {
+    path.parent() == Some(Path::new(CLOSED_DIR))
 }
 
 /// The name a link's target is written as when the link has to go: its text

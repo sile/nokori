@@ -17,7 +17,7 @@ use crate::tree::{Tree, tree_of};
 /// it can fail read apart: a path outside `open/` and `closed/` is not an item
 /// at all, and one inside them that no file has is a name that is not there.
 /// `tree` walks the links between items, so either one leaves nothing to walk.
-pub fn tree(files: &[PathBuf], items: &[Item]) -> Result<Tree, String> {
+pub fn tree(files: &[PathBuf], items: &[Item], closed_hops: usize) -> Result<Tree, String> {
     let mut roots = Vec::with_capacity(files.len());
     for file in files {
         let path = normalize(file);
@@ -38,5 +38,5 @@ name. Pass the path of a file in one of them.",
         };
         roots.push(item);
     }
-    Ok(tree_of(&roots, items))
+    Ok(tree_of(&roots, items, closed_hops))
 }

@@ -40,7 +40,7 @@ impl Block {
 
     fn titled(dir: &str, roots: &[&Item], items: &[Item]) -> Self {
         let heading = format!("== {dir} ==");
-        let tree = tree_of(roots, items);
+        let tree = tree_of(roots, items, 0);
         Self { heading, tree }
     }
 

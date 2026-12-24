@@ -147,3 +147,18 @@ count on the line a lie.
   `(*)`.** This design leaves them out, since the walk does not take them
   today either and a count of "not walked" should not grow because a
   neighbour was printed somewhere else.
+
+## Outcome
+
+Accepted and implemented in PR #19 (`c0dd3a7`). A closed item is printed and
+not walked, whether it was reached by a link or given as a root, and its line
+says how many links to items it left: `closed/20250102-bug-before (+1 not
+walked)`. A link from a closed item to an open one is not walked and is
+counted the same way. `tree --closed-hops <N>` follows closed links for `N`
+hops, with `N` defaulting to 0; `forest` passes 0 and shows no flag. The stop
+and the count read the item's state through `is_closed`, so a closed backlog
+filed under a group directory follows without a change.
+
+Open question 1: the wording is `(+N not walked)` as first proposed. Open
+question 2: `forest` has no flag. Open question 3: links to items already
+shown with `(*)` are not counted.

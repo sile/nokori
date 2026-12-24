@@ -344,6 +344,45 @@ fn links_inside_comments_and_code_are_not_links() {
 }
 
 #[test]
+fn an_orphan_close_is_found_and_a_real_comment_passes() {
+    let cut = "## Outcome`: they are still part of the proposal,\n\n".to_owned()
+        + "Delete this comment once the section is here. -->\n";
+    let at = nokori::find_orphan_close(&cut).expect("the closing marker is left behind");
+    assert!(cut[..at].starts_with("## Outcome"), "{at}");
+
+    // A comment that opens and closes is not reported, and neither is a
+    // `-->` in a code span or a code fence.
+    let fine = "<!-- a comment -->\n\n`a --> b`\n\n```\n-->\n```\n";
+    assert!(nokori::find_orphan_close(fine).is_none());
+}
+
+#[test]
+fn an_orphan_close_stops_check_and_close() {
+    let content = "# Bug: x\n\n## Summary\n\nIt panics.\n\n\
+                   Delete this comment once the section is here. -->\n\n\
+                   ## Outcome\n\nIt was fixed.\n";
+    let error = nokori::check_item(nokori::ItemSource {
+        file: "backlog/open/20250101-bug-x.md",
+        is_file: true,
+        content,
+        exists: &everything,
+    })
+    .expect_err("a cut comment should be refused by check");
+    assert!(error.contains("`-->`"), "{error}");
+    assert!(error.contains("line 7"), "{error}");
+
+    let error = nokori::close_item(nokori::CloseSource {
+        file: "backlog/open/20250101-bug-x.md",
+        is_file: true,
+        content,
+        exists: &nothing,
+        read: &unreadable,
+    })
+    .expect_err("a cut comment should be refused by close");
+    assert!(error.contains("`-->`"), "{error}");
+}
+
+#[test]
 fn a_top_level_heading_does_not_count_as_a_section() {
     let content = "# Bug: <!-- NOKORI_TODO: name it -->\n\n## Summary\n\nx\n";
     let at = nokori::find_marker(content).expect("the marker is there");

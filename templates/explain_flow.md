@@ -88,7 +88,9 @@ nokori check                    # every item in backlog/open/
 ```
 
 Says whether the work is written down: a `NOKORI_TODO:` comment left in the
-file stops it, and so does a link that does not resolve. Nothing else does.
+file stops it, and so does a `-->` that no `<!--` opens (a template comment
+left cut in half), and so does a link that does not resolve. Nothing else
+does.
 
 The files are checked in the order given, and the run stops at the first one
 with something left to write. Stopping is what keeps the exit status
@@ -131,11 +133,13 @@ Closing
 nokori close backlog/open/<file>
 ```
 
-Moves the item to `backlog/closed/`. `close` refuses the move in three cases,
-and each one is something to fix rather than to work around -- the first is
-the one `check` reports:
+Moves the item to `backlog/closed/`. `close` refuses the move in four cases,
+and each one is something to fix rather than to work around -- the first two
+are what `check` reports:
 
 - a `NOKORI_TODO:` comment is left, which means a section is not written;
+- a `-->` is left with no `<!--` to open it, which is a template comment cut
+  in half and not work to write;
 - `## Outcome` is missing or empty, so there is nothing recording how it
   settled;
 - a link in the file would not resolve once it is in `backlog/closed/`, or

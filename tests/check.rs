@@ -127,6 +127,35 @@ fn check_does_not_say_the_close_is_next_before_the_outcome_is_written() {
 }
 
 #[test]
+fn check_reports_a_closing_marker_without_an_opening_one() {
+    let body = "# Bug: x\n\n## Summary\n\nIt panics.\n\n\
+                   ## Outcome`: they are still part of the proposal.\n\n\
+                   Delete this comment once the section is here. -->\n\n\
+                   ## Outcome\n\n";
+    let (dir, item) = repo_with_item("orphan-close", body);
+
+    let output = nokori(&dir, &["check", &item]);
+    assert!(!output.status.success(), "check should have failed");
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("`-->` that no `<!--` opens"), "{stderr}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn check_ignores_a_closing_marker_in_code() {
+    let body = "# Bug: x\n\n## Summary\n\nUse `-->` to end a comment.\n\n```\n<!-- a -->\n```\n\n\
+                   ## Outcome\n\n";
+    let (dir, item) = repo_with_item("orphan-close-code", body);
+
+    let output = nokori(&dir, &["check", &item]);
+    assert!(output.status.success(), "{output:?}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
 fn check_reports_a_todo_and_names_the_section() {
     let body =
         "# Bug: x\n\n## Summary\n\n<!-- NOKORI_TODO: say what is broken. -->\n\n## Outcome\n\n";

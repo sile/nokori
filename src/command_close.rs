@@ -7,7 +7,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::command_check::check_marker;
+use crate::command_check::{check_marker, check_orphan_close};
 use crate::item::link_name;
 use crate::links::{Link, is_external, links, normalize, target_path};
 use crate::marker::{close_hint, marker_message, without_comments};
@@ -164,9 +164,10 @@ for it.{hint}"
     )
 }
 
-/// Checks that the item is ready to be closed: no `TODO` left anywhere, and the
-/// `## Outcome` section filled in.
+/// Checks that the item is ready to be closed: no `TODO` left anywhere, no
+/// `-->` outside a comment, and the `## Outcome` section filled in.
 pub fn check_filled_in(file: &str, content: &str) -> Result<(), String> {
+    check_orphan_close(file, content)?;
     check_markers(file, content)?;
     check_outcome(file, content)
 }

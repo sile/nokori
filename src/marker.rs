@@ -70,12 +70,142 @@ fn comments(content: &str) -> impl Iterator<Item = Comment> + '_ {
     })
 }
 
+/// The byte offset of the first `-->` that no `<!--` opens, or `None` when
+/// every comment in the file is closed.
+///
+/// A template comment that is cut in half leaves its closing `-->` behind
+/// without the `<!--` that would make it a comment. The check is about the
+/// form of the file, like [`find_marker`], so a `-->` inside a code fence or a
+/// code span is prose and is not reported: the marker is read the same way.
+///
+/// A file whose text holds an unmatched `<!--` is not this check's question:
+/// a comment that is never closed runs to the end of the file, as in
+/// [`find_marker`], and a `-->` after it is part of that comment.
+pub fn find_orphan_close(content: &str) -> Option<usize> {
+    let mut fence: Option<(char, usize)> = None;
+    let mut in_comment = false;
+    let mut line_start = 0;
+
+    for line in content.split('\n') {
+        let length = line.len();
+        if let Some((marker, length)) = fence {
+            if closes_fence(line, marker, length) {
+                fence = None;
+            }
+            line_start += length + 1;
+            continue;
+        }
+        if let Some(opened) = opens_fence(line) {
+            fence = Some(opened);
+            line_start += length + 1;
+            continue;
+        }
+
+        if let Some(at) = orphan_close_in_line(line, &mut in_comment) {
+            return Some(line_start + at);
+        }
+        line_start += length + 1;
+    }
+    None
+}
+
+/// Finds a `-->` in `line` that no `<!--` opens, tracking comment state from
+/// line to line. `in_comment` is the state left at the end of the line.
+///
+/// Code spans are skipped the way [`links`](crate::links::links) skips them: a
+/// `-->` between a pair of backticks is prose. Only the parts of the line that
+/// are not inside a comment are searched for an orphan close.
+fn orphan_close_in_line(line: &str, in_comment: &mut bool) -> Option<usize> {
+    let mut pos = 0;
+    while pos < line.len() {
+        if *in_comment {
+            let end = line[pos..].find("-->")?;
+            *in_comment = false;
+            pos += end + 3;
+            continue;
+        }
+
+        // Whichever comes first out of a code span, an opening comment, and a
+        // closing one decides what the text from here is.
+        let next_span = line[pos..].find('`').map(|at| pos + at);
+        let next_open = line[pos..].find("<!--").map(|at| pos + at);
+        let next_close = line[pos..].find("-->").map(|at| pos + at);
+        let first = [next_span, next_open, next_close]
+            .into_iter()
+            .flatten()
+            .min();
+        match first {
+            None => return None,
+            Some(at) if Some(at) == next_span => {
+                pos = code_span(line, at).expect("a backtick opens a code span");
+            }
+            Some(at) if Some(at) == next_close => return Some(at),
+            Some(at) => {
+                *in_comment = true;
+                pos = at + 4;
+            }
+        }
+    }
+    None
+}
+
+/// If a code span starts at `pos` in `line`, the offset just past its closing
+/// backticks. A run of backticks opens a span that closes at the next run of
+/// the same length, and an unpaired run runs to the end of the line.
+fn code_span(line: &str, pos: usize) -> Option<usize> {
+    if !line[pos..].starts_with('`') {
+        return None;
+    }
+    let run = line[pos..].chars().take_while(|c| *c == '`').count();
+    let rest = &line[pos + run..];
+    let mut at = 0;
+    while at < rest.len() {
+        if rest[at..].starts_with('`') {
+            let length = rest[at..].chars().take_while(|c| *c == '`').count();
+            if length == run {
+                return Some(pos + run + at + length);
+            }
+            at += length;
+            continue;
+        }
+        at += rest[at..].chars().next().map_or(1, char::len_utf8);
+    }
+    Some(line.len())
+}
+
+/// The character and length of the run that opens a code fence, if this line
+/// starts one: three or more backticks or tildes, optionally indented.
+fn opens_fence(line: &str) -> Option<(char, usize)> {
+    let stripped = line.trim_start();
+    let marker = stripped.chars().next().filter(|c| *c == '`' || *c == '~')?;
+    let length = stripped.chars().take_while(|c| *c == marker).count();
+    (length >= 3).then_some((marker, length))
+}
+
+/// Says whether this line closes a fence opened by a run of `length` `marker`s:
+/// a line of the same character, at least as long, and nothing else.
+fn closes_fence(line: &str, marker: char, length: usize) -> bool {
+    let stripped = line.trim();
+    let run = stripped.chars().take_while(|c| *c == marker).count();
+    run >= length && stripped[run..].is_empty()
+}
+
 /// The `## ` heading above `at`, or `None` when there is none above it.
 pub fn section_of(content: &str, at: usize) -> Option<&str> {
     content[..at]
         .lines()
         .rev()
         .find(|line| line.starts_with("## "))
+}
+
+/// The message for a `-->` left outside any comment, on `line`: a template
+/// comment was cut in half, or deleted from its `<!--` but not to its end.
+pub fn orphan_close_message(file: &str, line: usize) -> String {
+    format!(
+        r"`{file}` has a `-->` that no `<!--` opens (line {line}), so a template
+comment was cut in half or deleted only to its end. A closed item is not edited
+again, so delete the leftover before the item is closed."
+    )
 }
 
 /// The message for a marker left at `todo`, on `line`: what is wrong, and what

@@ -90,7 +90,7 @@ than deleting the section, so that the reader does not take a missing section
 for an unfinished one.
 
 The answers found while the RFC is open are written here, below the
-questions, rather than in `## Outcome`: they are still part of the proposal,
+questions, rather than in the Outcome section: they are still part of the proposal,
 and the Outcome says whether it was accepted.
 
 Delete this comment once the section is here. -->

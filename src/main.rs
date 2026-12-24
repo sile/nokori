@@ -172,11 +172,9 @@ fn run_create(mut args: noargs::RawArgs) -> noargs::Result<()> {
 }
 
 fn run_feedback(mut args: noargs::RawArgs) -> noargs::Result<()> {
-    let path: String = noargs::arg("<PATH>")
-        .doc("Repository to write the item in, given as the directory holding `backlog/`")
-        .example("../other")
-        .take(&mut args)
-        .then(|a| a.value().parse())?;
+    // The options are taken before the path, as `noargs` asks: with the path
+    // first, the value of `--file` or `--message` is read as the path and the
+    // run fails with the value named as an unexpected argument.
     let message: Option<String> = noargs::opt("message")
         .short('m')
         .doc("Take the words from this argument, or give `--file` or standard input")
@@ -187,6 +185,11 @@ fn run_feedback(mut args: noargs::RawArgs) -> noargs::Result<()> {
         .doc("Take the words from this file")
         .take(&mut args)
         .present_and_then(|a| a.value().parse())?;
+    let path: String = noargs::arg("<PATH>")
+        .doc("Repository to write the item in, given as the directory holding `backlog/`")
+        .example("../other")
+        .take(&mut args)
+        .then(|a| a.value().parse())?;
 
     if let Some(help) = args.finish()? {
         print!("{help}");

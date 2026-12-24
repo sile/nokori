@@ -19,8 +19,10 @@ open/20261224-plan-weekly-report
 └── closed/20261218-weekly-report (+2 not walked)
 ```
 
-`tree` also takes a flag, `--closed-links <N>`, for how many hops of links
-out of a closed item to follow. Nothing given means none, as above. `forest`
+A closed item named as a root is walked as it is today: the stop is on a
+closed item reached through a link. `tree` also takes a flag,
+`--closed-links <N>`, for how many hops of links out of a closed item to
+follow. Nothing given means none, as above. `forest`
 has no flag: it is a listing of what is open, and the flag is not one to add
 there until a run needs it.
 
@@ -53,41 +55,70 @@ links are not walked. The closed item is still a line of the tree, still with
 its `open/` or `closed/` prefix and still marked `(*)` when the run has
 already printed it.
 
+**A closed item reached forward is walked one hop.** A root that is closed
+is the item the run was asked to walk, so its links are walked as they are
+today: `nokori tree backlog/closed/<item>.md` still prints what that item
+links. The stop is on a closed item reached *through* a link, not on a closed
+item named as a root.
+
+**A closed item is not walked into an open item.** A closed item holds no
+link to an open one when it is closed -- `close` refuses that direction -- but
+the reverse can happen: an open item written later may link a closed one, so
+a closed item can be reached from an open one, and what a closed item's own
+links are is read forward from it. The walk from a closed item follows its
+links to closed items; a link in a closed item that points at an open item
+is not walked, and the count on the closed line counts it only as a link the
+walk would have followed had the rule been the other one. The rule is the
+same in the `--invert` direction.
+
 **The lines not walked are counted.** A closed line whose links were not
 walked ends with, say, `(+2 not walked)`, where the number is the links that
-point at an item -- the ones the walk would have followed, and not a link to
-a source file or a URL. A closed item with no link to another item says
-nothing. The count is on the line, not a separate reason, and a line with it
-can be printed and stopped at the same time.
+point at an item that has not been printed yet in this run -- the ones the
+walk would have followed now -- and not a link to a source file or a URL. A
+link to an item already shown with `(*)` is not counted: it is a link the
+walk does not take today either, so it is not something the run left on the
+table. A closed item with no link to another item says nothing. The count is
+on the line, not a separate reason, and a line with it can be printed and
+stopped at the same time.
 
 **What counts as an item is unchanged.** A link to a file that is not an item
 is not followed and not counted, as today. The count is the number of item
 links a closed line would have printed below it.
 
 **`tree --closed-links <N>`.** With no flag, `N` is 0 and nothing after a
-closed item is walked. With `N`, a closed item reached is walked through
-links to closed items, and a link to an open item is not walked from a closed
-item because a closed item never holds one -- the direction is refused by
-`close`. What is walked is closed items within `N` hops of a closed item,
-so a closed item in the chain is printed for each hop up to `N`, and the line
-at the end carries its own count as before. With `N` large enough the walk is
-the one there is today.
+closed item reached through a link is walked. With `N`, a closed item reached
+is walked through links to closed items for `N` hops, and a left-over link to
+an open item is never walked. What is walked is closed items within `N` hops
+of the closed item the walk reached, so every closed item in the chain is
+printed for each hop up to `N`, and the line at the end carries its own
+count as before. With `N` large enough the walk is the one there is today.
 
 **`--invert` is the same rule.** Walking the links that point at an item, a
 closed item reached is printed and not walked further unless `--closed-links`
-says otherwise. Its count is the items that point at it which the run has not
-walked.
+says otherwise. Its count is the links that point at it from items the run
+has not printed.
 
 **`forest` takes no flag.** It prints the open items of each backlog and
 walks the same way `tree` does with no flag. The question `forest` answers is
 what is open, and the flag on `tree` is the escape for a reader who wants
 more; a flag on `forest` is added when a run needs one.
 
+**What is closed is the item's state, not the directory.** The stop and the
+count read the same state the line's `open/` or `closed/` prefix reads, so
+when a closed item is filed under a group directory
+(`20261223-rfc-file-a-closed-backlog-under-a-group`) the stop and the count
+follow it without a change here.
+
 **Where it is implemented.** In `src/tree.rs`: `tree_of` and `walk_children`
 take the number of closed hops as an argument, and `walk_children` stops
-before the links of a closed item and appends the count. `src/command_tree.rs`
-reads the flag and passes it in; `src/command_forest.rs` passes 0. The
-`--invert` walk is the same function and is bounded the same way.
+before the links of a closed item and appends the count. `Tree::of` keeps its
+shape and starts at 0; `src/command_tree.rs` reads the flag and passes it
+in; `src/command_forest.rs` passes 0. The `--invert` walk is the same
+function and is bounded the same way. `templates/explain_references.md` is
+written with the walk that follows every link -- it says there is no `--depth`
+and shows a tree that goes through a closed item -- so it is updated with the
+change: the stop at a closed item, the count, `--closed-links`, and the
+example tree re-read under the new default.
 
 ## Alternatives
 
@@ -122,8 +153,7 @@ count on the line a lie.
   run over several backlogs needs more than one closed hop, the flag is the
   one `tree` has, passed the same way; whether it belongs there is left until
   such a run is read.
-- **What `--closed-links` counts from.** A closed item reached from a root,
-  or a closed item reached from another closed item? This design counts hops
-  out of a closed item, so a root that is closed and `--closed-links 1` walks
-  one hop from it. Whether a run starting at a closed item should be the
-  special case it reads as is left open.
+- **Whether the count should include links to items already shown with
+  `(*)`.** This design leaves them out, since the walk does not take them
+  today either and a count of "not walked" should not grow because a
+  neighbour was printed somewhere else.

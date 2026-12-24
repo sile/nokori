@@ -93,14 +93,15 @@ this particular script, but a comment can be cut by hand or by another
 script just as easily, and the check is the part that keeps a fragment out
 of a closed item.
 
-## Open questions
+## Outcome
 
-**Is `check` the right place for a question about the form of the file?**
-The first idea makes `check` look at the form of the file and not only at
-whether it is written. The position in the feedback is that it is still the
-same question, since the leftover is a piece of the template that should
-have been deleted. Expected: yes, since the marker check already asks about
-the form of the template comment.
+Accepted and implemented in PR #16 (`04cd780`). `check` and `close` now
+report a `-->` that no `<!--` opens, in the same scan as the marker check and
+skipping code, with its line number, and `templates/item_rfc.md` says "in the
+Outcome section" instead of a literal heading. `templates/explain_flow.md` is
+left as it was: the flow is not the place for the details of an error case,
+which the command's own message says when it is met.
 
-**Should a `-->` inside a fenced code block be reported?** Expected: no --
-the rule follows the marker check and treats code as prose.
+Open question 1: yes, `check` is the right place, since the marker check
+already asks about the form of the template comment. Open question 2: no, a
+`-->` in code is not reported -- the rule follows the marker check.

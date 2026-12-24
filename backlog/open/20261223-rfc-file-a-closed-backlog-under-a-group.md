@@ -128,6 +128,13 @@ closed item by its name in `backlog/closed/` and in every group found as
 above. A name is in one place, so the lookup is the one it is today, done in
 more than one directory.
 
+**`tree` does not print the group.** A line says `closed/<name>` as it does
+today; the group is the directory the item is filed in, not part of what the
+line says. The line's `open/` or `closed/` is the item's state, and a group
+is not a third state. The reader who wants the file finds it by the name in
+the line, and the day in the name says roughly which group it is in anyway --
+the group is named from the day of the run that filed it.
+
 ## Alternatives
 
 **A directory per year under `closed/`** -- `backlog/closed/2026/<name>.md`.
@@ -171,8 +178,3 @@ something is the way it is.
   Whether the existing rule -- a path from the directory of the item --
   already covers a target in a group once the lookup knows the groups is to
   be checked when the change is made.
-- **Does `tree` print the group?** Today a line says `closed/<name>`. With a
-  group it could say the group before `closed/`, or keep saying `closed/`
-  and leave the group out, since the group is not part of what the line
-  says. To be decided once a tree over items in more than one group has been
-  read.

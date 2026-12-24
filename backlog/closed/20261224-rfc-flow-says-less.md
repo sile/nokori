@@ -181,3 +181,21 @@ a topic, and a new one per detail is more to keep in line than the flow was.
   without a separate RFC: the help says what the command accepts and what it
   refuses, and `explain` stays what spans commands. How much each paragraph
   cut from the flow needs is read off that paragraph.
+
+## Outcome
+
+Accepted and implemented in PR #17 (`5260dd2`). `explain flow` is cut to the
+two states, the commands in the order they are run, the rule each step
+follows, and a one-line pointer to the topic or help that has the detail. The
+detail it gave up went to `check --help` and `close --help`, to
+`explain references`, and to `explain kinds`; the rule an item's life follows
+-- settled, `## Outcome`, the accepted RFC that stays open until its change
+lands, the item committed apart from its change -- moved into
+`explain overview`, and kind-by-kind close timing into `explain kinds`.
+`templates/item_rfc.md` points at `explain overview` for the reason.
+
+Open questions: `overview` carries the rule as reasons, not steps; the form of
+the text is the one the implementation settled on; the details `check` had
+went into its help; what a topic did not hold went into the help of its
+command; and the help of `check` and `close` now says what each accepts and
+refuses before the flow is cut.

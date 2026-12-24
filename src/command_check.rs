@@ -9,7 +9,10 @@ use std::path::{Path, PathBuf};
 
 use crate::command_close::check_outcome;
 use crate::links::{is_external, links, target_path};
-use crate::marker::{check_hint, check_marker_message, find_marker, section_of};
+use crate::marker::{
+    check_hint, check_marker_message, find_marker, find_orphan_close, orphan_close_message,
+    section_of,
+};
 use crate::templates::{CLOSED_DIR, OPEN_DIR, OUTCOME_SECTION};
 
 /// What a check that found nothing to report saw about the file: whether the
@@ -87,6 +90,7 @@ for it.{hint}"
     }
 
     let content = source.content;
+    check_orphan_close(file, content)?;
     check_markers_outside_outcome(file, content)?;
     check_links_now(source)?;
 
@@ -97,6 +101,16 @@ for it.{hint}"
     // left to write is.
     Ok(CheckReport {
         outcome_written: check_outcome(file, content).is_ok(),
+    })
+}
+
+/// The check both `check` and `close` make for a `-->` that no `<!--` opens:
+/// a template comment left cut in half, which is a leftover of the template
+/// and not work left to write.
+pub(crate) fn check_orphan_close(file: &str, content: &str) -> Result<(), String> {
+    find_orphan_close(content).map_or(Ok(()), |at| {
+        let line = content[..at].matches('\n').count() + 1;
+        Err(orphan_close_message(file, line))
     })
 }
 

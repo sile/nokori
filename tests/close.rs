@@ -75,6 +75,24 @@ fn close_moves_a_finished_item() {
 }
 
 #[test]
+fn close_refuses_an_item_with_a_cut_comment() {
+    let body = "# Bug: x\n\n## Summary\n\nIt panics.\n\n\
+                   ## Outcome`: they are still part of the proposal.\n\n\
+                   Delete this comment once the section is here. -->\n\n\
+                   ## Outcome\n\nFixed.\n";
+    let (dir, item) = repo_with_item("orphan-close", body);
+
+    let output = nokori(&dir, &["close", &item]);
+    assert!(!output.status.success(), "close should have failed");
+    assert!(dir.join(&item).exists(), "item was moved anyway");
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("`-->` that no `<!--` opens"), "{stderr}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
 fn close_refuses_an_item_with_a_todo() {
     let body = "# Bug: x\n\n## Summary\n\n<!-- NOKORI_TODO: say what is broken. -->\n\n## Outcome\n\nFixed.\n";
     let (dir, item) = repo_with_item("todo", body);

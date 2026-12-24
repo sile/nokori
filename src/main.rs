@@ -58,16 +58,34 @@ fn main() -> noargs::Result<()> {
         return run_feedback(args);
     }
     if noargs::cmd("check")
-        .doc(
-            "Say whether an open item is written yet\n\nSee where a check fits with `nokori explain flow`.",
-        )
+        .doc(concat!(
+            "Say whether an open item is written yet\n",
+            "\n",
+            "Stops at a `NOKORI_TODO:` comment left in the file, and at a link that does not resolve. Nothing else stops it.\n",
+            "\n",
+            "The files are checked in the order given, and the run stops at the first one with something left to write. With no file, every item in `backlog/open/` is checked, in path order.\n",
+            "\n",
+            "The sections only the close writes are left out: `## Outcome` is expected to be empty while the item is open, and a link into `backlog/open/` is allowed.",
+        ))
         .take(&mut args)
         .is_present()
     {
         return run_check(args);
     }
     if noargs::cmd("close")
-        .doc("Close an item\n\nSee what closing means for the file with `nokori explain flow`.")
+        .doc(concat!(
+            "Close an item\n",
+            "\n",
+            "Moves the item to `backlog/closed/` and changes nothing in it. The directory a file is in is its state, and a file in `backlog/closed/` is not edited afterwards.\n",
+            "\n",
+            "`close` refuses the move in three cases:\n",
+            "\n",
+            "- a `NOKORI_TODO:` comment is left, which means a section is not written;\n",
+            "- `## Outcome` is missing or empty, so there is nothing recording how it settled;\n",
+            "- a link in the file would not resolve once it is in `backlog/closed/`, or would name an item still in `backlog/open/`, so the closed file would hold a link that is wrong and cannot be fixed. The message says what to write instead; `nokori explain references` has the form.\n",
+            "\n",
+            "The checks are the ones `check` makes, and running `check` first is not required. Nothing is asked of git: whether the file is committed is the user's step.",
+        ))
         .take(&mut args)
         .is_present()
     {

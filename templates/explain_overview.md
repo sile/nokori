@@ -64,6 +64,74 @@ backlog kept next to the code is put there for the work's sake, not because
 the code may reach into it.
 
 
+When an item closes
+===================
+
+An item is closed when it is settled, not when the work is finished. A `bug`
+that turns out not to be a bug, an `rfc` that is turned down, and a `plan`
+whose steps were decided against are all closed, with the reason in
+`## Outcome`. So is a `review` whose questions have been answered, or whose
+answer turned out to be that nobody was going to answer them.
+
+An `rfc` that is accepted is the case those examples do not cover, and it
+stays open until the change it names has landed. The decision is settled when
+the RFC is accepted, so it could be argued that the file is ready to close
+then. It is not, because an accepted RFC is still being read against the code
+while the work is carried out: a detail of the design often turns out wrong,
+and sometimes the whole change is dropped. Each of those is an edit to the
+proposal, and a closed file is never edited. So the RFC closes when the
+implementation lands, and its `## Outcome` names the change that implemented
+it.
+
+An item and the work are two things, and they are committed apart. The item
+is what the work came from, which the person doing the work needs and the
+reviewer does not, and the two are read differently and at different times.
+Put in the same diff, the item is noise in the review and the code is noise
+in the record. So an RFC is not carried in the pull request that brings in
+its change: the RFC is in `backlog/open/` while the work is done, and in the
+branch the work is on, but not in the diff the request brings in. A `review`
+is written about a change rather than being one, so it is not in that diff
+either: the review goes in on its own, as any item does, and the pull request
+it is about does not carry the file.
+
+Committing the two together is a concession to the arrangement, not the rule.
+A project that works on the default branch alone, without branches or pull
+requests, has nowhere else for an item to go, and there the two share a
+commit. Even then the line is worth keeping in mind: what a reviewer is
+reading is the change, and the item is there because the two cannot be
+separated, not because it belongs in the change.
+
+A `plan` is the harder case, because it is carried out over more branches
+than one. A branch takes a step, or a few steps, or a part of one, and the
+plan is bigger than any branch that serves it: the branch knows what it
+changed, not whether the step is finished. So no branch carries the plan, and
+no branch ticks it. The file goes in on its own as any item does, and the box
+is ticked where the plan is, in a commit that is not the change. When that
+commit is made is the project's arrangement to make, not something this flow
+can know.
+
+Closing after the merge is the same idea from the other side. An accepted
+RFC is closed once the request carrying its change has merged, so that the
+`## Outcome` names a commit that exists to be named. Which branch the item is
+kept on is the project's own choice, here as everywhere else.
+
+Nothing here is a rule `close` enforces. It reads the file, not whether the
+change it names has landed, so an accepted RFC closed ahead of its
+implementation is refused only if the file itself is unfinished -- an empty
+`## Outcome`, or a link that the move would break. What keeps such an RFC open
+is the habit this section describes, and the reason for it: a design that is
+edited after it closed leaves a record that says something no longer true.
+
+A `review` is the other way round. An RFC is written before its change and
+stays open until the change lands; a review is written while the change is in
+front of the reviewer, and what it has to say is finished when the answers
+are -- which is usually before the change does. Neither lifespan contains the
+other, so either may close first, and the rule for a pair of items holds as it
+does anywhere else: whichever closes second links the one that went first. A
+review that closed while the change it reviewed was still open is an ordinary
+case, not a broken one.
+
+
 What that asks of the reader
 ============================
 

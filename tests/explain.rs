@@ -63,7 +63,7 @@ fn explain_prints_the_flow() {
 fn explain_says_when_an_accepted_rfc_closes() {
     let dir = temp_dir("accepted-rfc");
 
-    let output = nokori(&dir, &["explain", "flow"]);
+    let output = nokori(&dir, &["explain", "overview"]);
     assert!(output.status.success(), "{output:?}");
 
     // The examples in the paragraph above it are all decisions not to do the

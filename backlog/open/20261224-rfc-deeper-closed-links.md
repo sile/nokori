@@ -4,11 +4,11 @@
 
 `tree` and `forest` stop at a closed item unless the run asks for more.
 Today the walk follows every link it finds, so a chain of closed items -- a
-weekly report linking the one before it, a plan linking the one it split
-from -- is printed in full, one line deeper for every week. The tree is a
-walk over what is still open, and what a closed item links is history rather
-than something to work on; the whole chain is under the line that reached it
-and is rarely read.
+weekly report linking the one before it (for example), a plan linking the one
+it split from -- is printed in full, one line deeper for every link in the
+chain. The tree is a walk over what is still open, and what a closed item
+links is history rather than something to work on; the whole chain is under
+the line that reached it and is rarely read.
 
 So the default follows a link only when the target is open. A closed item
 that is not walked is still printed, and the links left unwalked are counted
@@ -19,9 +19,11 @@ open/20261224-plan-weekly-report
 └── closed/20261218-weekly-report (+2 not walked)
 ```
 
-A closed item named as a root is walked as it is today: the stop is on a
-closed item reached through a link. `tree` also takes a flag,
-`--closed-links <N>`, for how many hops of links out of a closed item to
+A closed item named as a root is walked the same way: it is printed and not
+walked. There is no exception for the root, because a closed root walked in
+full has the same problem -- a chain of closed items is the same chain
+whichever way the run got to it. `tree` also takes a flag,
+`--closed-hops <N>`, for how many hops of links out of a closed item to
 follow. Nothing given means none, as above. `forest`
 has no flag: it is a listing of what is open, and the flag is not one to add
 there until a run needs it.
@@ -33,12 +35,11 @@ no argument walks every open item, and every run the command is written for
 starts from one -- a reader asking what an open item needs. A line saying
 `closed/` answers that: the thing is settled.
 
-The walk does not stop there. A weekly report held in `backlog/closed/`
-links the report of the week before, which links the one before that, and a
-plan links the item it came from; each of those links is to a closed item,
-which links the next closed, and the tree prints the whole chain. A year of
-reports is a year of lines under one open item, and the depth grows with the
-backlog rather than with what the reader asked.
+The walk does not stop there. A closed item links the closed item before it,
+and that one links the one before that; the chain is the same whether the run
+starts from an open item or names a closed one as its root. A year of items
+linked that way is a year of lines under one line, and the depth grows with
+the backlog rather than with what the reader asked.
 
 What the reader of an open item wants to know about a closed one is that it
 is there. The text of the link is printed for that; what the closed item
@@ -48,18 +49,14 @@ does today.
 
 ## Design
 
-**A link is followed by default only when its target is open.** The walk
-starts at the roots as it does now, and every item reached is printed as it
-is now. What changes is what happens after a closed item is printed: its
-links are not walked. The closed item is still a line of the tree, still with
-its `open/` or `closed/` prefix and still marked `(*)` when the run has
-already printed it.
-
-**A closed item reached forward is walked one hop.** A root that is closed
-is the item the run was asked to walk, so its links are walked as they are
-today: `nokori tree backlog/closed/<item>.md` still prints what that item
-links. The stop is on a closed item reached *through* a link, not on a closed
-item named as a root.
+**A closed item is not walked, whether reached by a link or given as a
+root.** The walk starts at the roots as it does now, and every item reached
+is printed as it is now. What changes is what happens after a closed item is
+printed: its links are not walked. A root is an item like any other here; a
+run that names a closed item is asking about that item, which the root's line
+answers, and what it links is the same chain the flag is for. The closed item
+is still a line of the tree, still with its `open/` or `closed/` prefix and
+still marked `(*)` when the run has already printed it.
 
 **A closed item is not walked into an open item.** A closed item holds no
 link to an open one when it is closed -- `close` refuses that direction -- but
@@ -68,8 +65,7 @@ a closed item can be reached from an open one, and what a closed item's own
 links are is read forward from it. The walk from a closed item follows its
 links to closed items; a link in a closed item that points at an open item
 is not walked, and the count on the closed line counts it only as a link the
-walk would have followed had the rule been the other one. The rule is the
-same in the `--invert` direction.
+walk would have followed had the rule been the other one.
 
 **The lines not walked are counted.** A closed line whose links were not
 walked ends with, say, `(+2 not walked)`, where the number is the links that
@@ -85,18 +81,13 @@ stopped at the same time.
 is not followed and not counted, as today. The count is the number of item
 links a closed line would have printed below it.
 
-**`tree --closed-links <N>`.** With no flag, `N` is 0 and nothing after a
-closed item reached through a link is walked. With `N`, a closed item reached
+**`tree --closed-hops <N>`.** With no flag, `N` is 0 and nothing after a
+closed item is walked, root or not. With `N`, a closed item reached
 is walked through links to closed items for `N` hops, and a left-over link to
 an open item is never walked. What is walked is closed items within `N` hops
 of the closed item the walk reached, so every closed item in the chain is
 printed for each hop up to `N`, and the line at the end carries its own
 count as before. With `N` large enough the walk is the one there is today.
-
-**`--invert` is the same rule.** Walking the links that point at an item, a
-closed item reached is printed and not walked further unless `--closed-links`
-says otherwise. Its count is the links that point at it from items the run
-has not printed.
 
 **`forest` takes no flag.** It prints the open items of each backlog and
 walks the same way `tree` does with no flag. The question `forest` answers is
@@ -113,11 +104,10 @@ follow it without a change here.
 take the number of closed hops as an argument, and `walk_children` stops
 before the links of a closed item and appends the count. `Tree::of` keeps its
 shape and starts at 0; `src/command_tree.rs` reads the flag and passes it
-in; `src/command_forest.rs` passes 0. The `--invert` walk is the same
-function and is bounded the same way. `templates/explain_references.md` is
+in; `src/command_forest.rs` passes 0. `templates/explain_references.md` is
 written with the walk that follows every link -- it says there is no `--depth`
 and shows a tree that goes through a closed item -- so it is updated with the
-change: the stop at a closed item, the count, `--closed-links`, and the
+change: the stop at a closed item, the count, `--closed-hops`, and the
 example tree re-read under the new default.
 
 ## Alternatives

@@ -38,7 +38,15 @@ fn repo(name: &str, items: &[(&str, &str)]) -> std::path::PathBuf {
 }
 
 fn tree(dir: &Path, start: &str) -> String {
-    let output = nokori(dir, &["tree", start]);
+    tree_with(dir, &[], start)
+}
+
+/// `tree` run with the option before the item, the order `--help` shows.
+fn tree_with(dir: &Path, options: &[&str], start: &str) -> String {
+    let mut args = vec!["tree"];
+    args.extend_from_slice(options);
+    args.push(start);
+    let output = nokori(dir, &args);
     assert!(output.status.success(), "{output:?}");
     String::from_utf8_lossy(&output.stdout).into_owned()
 }
@@ -200,7 +208,11 @@ fn tree_prints_an_item_once_below_one_line() {
         ],
     );
 
-    let printed = tree(&dir, "backlog/closed/20250102-rfc-later.md");
+    let printed = tree_with(
+        &dir,
+        &["--closed-hops", "1"],
+        "backlog/closed/20250102-rfc-later.md",
+    );
     assert_eq!(
         printed,
         "closed/20250102-rfc-later\n└── closed/20250101-rfc-earlier\n"
@@ -268,7 +280,11 @@ fn tree_marks_a_cycle_like_a_repeat() {
         ],
     );
 
-    let printed = tree(&dir, "backlog/closed/20250101-bug-one.md");
+    let printed = tree_with(
+        &dir,
+        &["--closed-hops", "2"],
+        "backlog/closed/20250101-bug-one.md",
+    );
     // The walk ends, which is the thing being tested: a hang would not return.
     assert_eq!(
         printed,
@@ -442,6 +458,198 @@ fn tree_refuses_a_file_that_is_not_an_item() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("is not an item"), "{stderr}");
     assert!(stderr.contains("has that\nname"), "{stderr}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn tree_stops_at_a_closed_item_and_counts_the_links_not_walked() {
+    // An open item links a closed one, which links the one before it. By
+    // default the walk stops at the closed item and says how many links it
+    // left under it.
+    let dir = repo(
+        "stop",
+        &[
+            (
+                "open/20250103-bug-now.md",
+                "came from [bug-before](../closed/20250102-bug-before.md)",
+            ),
+            (
+                "closed/20250102-bug-before.md",
+                "came from [bug-first](20250101-bug-first.md)",
+            ),
+            ("closed/20250101-bug-first.md", "first"),
+        ],
+    );
+
+    let printed = tree(&dir, "backlog/open/20250103-bug-now.md");
+    assert_eq!(
+        printed,
+        "open/20250103-bug-now\n└── closed/20250102-bug-before (+1 not walked)\n"
+    );
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn tree_stops_at_a_closed_root_the_same_way() {
+    // A root named as a closed item is an item like any other: it is printed
+    // and not walked, and its links are counted on its own line.
+    let dir = repo(
+        "closed-root",
+        &[
+            (
+                "closed/20250102-bug-before.md",
+                "came from [bug-first](20250101-bug-first.md)",
+            ),
+            ("closed/20250101-bug-first.md", "first"),
+        ],
+    );
+
+    let printed = tree(&dir, "backlog/closed/20250102-bug-before.md");
+    assert_eq!(printed, "closed/20250102-bug-before (+1 not walked)\n");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn tree_counts_a_closed_link_to_an_open_item_without_walking_it() {
+    // An open item written later links a closed one, so a closed item can
+    // reach an open item. The walk does not follow that link, and it is
+    // counted on the closed line.
+    let dir = repo(
+        "closed-to-open",
+        &[
+            (
+                "closed/20250101-bug-closed.md",
+                "[bug-open](../open/20250102-bug-open.md)",
+            ),
+            ("open/20250102-bug-open.md", "nothing"),
+        ],
+    );
+
+    let printed = tree(&dir, "backlog/closed/20250101-bug-closed.md");
+    assert_eq!(printed, "closed/20250101-bug-closed (+1 not walked)\n");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn tree_walks_the_closed_hops_it_was_asked_for() {
+    // `--closed-hops 1` walks one hop through a closed item, and counts what
+    // is left at the end of the chain.
+    let dir = repo(
+        "closed-hops",
+        &[
+            (
+                "open/20250103-bug-now.md",
+                "came from [bug-before](../closed/20250102-bug-before.md)",
+            ),
+            (
+                "closed/20250102-bug-before.md",
+                "came from [bug-first](20250101-bug-first.md)",
+            ),
+            (
+                "closed/20250101-bug-first.md",
+                "came from [bug-earliest](20241231-bug-earliest.md)",
+            ),
+            ("closed/20241231-bug-earliest.md", "first"),
+        ],
+    );
+
+    let printed = tree_with(
+        &dir,
+        &["--closed-hops", "1"],
+        "backlog/open/20250103-bug-now.md",
+    );
+    assert_eq!(
+        printed,
+        "open/20250103-bug-now\n└── closed/20250102-bug-before\n    └── closed/20250101-bug-first (+1 not walked)\n"
+    );
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn tree_with_enough_closed_hops_walks_the_whole_chain() {
+    let dir = repo(
+        "closed-hops-all",
+        &[
+            (
+                "open/20250103-bug-now.md",
+                "came from [bug-before](../closed/20250102-bug-before.md)",
+            ),
+            (
+                "closed/20250102-bug-before.md",
+                "came from [bug-first](20250101-bug-first.md)",
+            ),
+            ("closed/20250101-bug-first.md", "first"),
+        ],
+    );
+
+    let printed = tree_with(
+        &dir,
+        &["--closed-hops", "2"],
+        "backlog/open/20250103-bug-now.md",
+    );
+    assert_eq!(
+        printed,
+        "open/20250103-bug-now\n└── closed/20250102-bug-before\n    └── closed/20250101-bug-first\n"
+    );
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn tree_does_not_count_a_link_to_an_item_already_shown() {
+    // The second link to `bug-first` is one the walk would not follow either,
+    // since `bug-first` is shown already; it is not counted as left unwalked.
+    let dir = repo(
+        "shown-count",
+        &[
+            (
+                "open/20250102-bug-now.md",
+                "[bug-shared](20250104-bug-shared.md) and [bug-closed](../closed/20250103-bug-closed.md)",
+            ),
+            ("open/20250104-bug-shared.md", "nothing"),
+            (
+                "closed/20250103-bug-closed.md",
+                "[bug-shared](../open/20250104-bug-shared.md)",
+            ),
+        ],
+    );
+
+    let printed = tree(&dir, "backlog/open/20250102-bug-now.md");
+    // `bug-closed` links `bug-shared`, which is shown already, so it is not
+    // counted: the line says nothing after the name.
+    assert_eq!(
+        printed,
+        "open/20250102-bug-now\n\
+         ├── open/20250104-bug-shared\n\
+         └── closed/20250103-bug-closed\n"
+    );
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn tree_says_nothing_when_a_closed_item_links_no_item() {
+    let dir = repo(
+        "closed-nothing",
+        &[
+            (
+                "open/20250102-bug-later.md",
+                "came from [bug-earlier](../closed/20250101-bug-earlier.md)",
+            ),
+            ("closed/20250101-bug-earlier.md", "[code](../src/main.rs)"),
+        ],
+    );
+
+    let printed = tree(&dir, "backlog/open/20250102-bug-later.md");
+    assert_eq!(
+        printed,
+        "open/20250102-bug-later\n└── closed/20250101-bug-earlier\n"
+    );
 
     std::fs::remove_dir_all(&dir).expect("failed to clean up");
 }

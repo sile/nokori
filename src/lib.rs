@@ -43,7 +43,7 @@ pub use command_close::{
 };
 pub use command_forest::{Block, NO_OPEN_ITEM, forest_of};
 pub use command_tree::tree as tree_command;
-pub use item::{is_item_path, item_label, link_name, state_label};
+pub use item::{is_closed, is_item_path, item_label, link_name, state_label};
 pub use links::{Link, is_external, links, normalize, target_path};
 pub use marker::{find_marker, find_orphan_close, without_comments};
 pub use model::{Clock, Item, feedback_content, feedback_name, is_valid_slug, item_name};

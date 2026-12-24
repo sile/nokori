@@ -189,6 +189,25 @@ open/20261114-rfc-show-the-relations-between-items
 └── closed/20261114-rfc-say-when-a-link-is-written
 ```
 
+A closed item is printed and not walked: its links are not followed, whether
+it was reached by a link or given as a root. What a closed item links is
+history rather than something to work on, and the chain would grow with the
+backlog. The links left under it are counted on its line:
+
+```
+open/20261114-plan-the-reading-commands
+└── closed/20261114-bug-empty-input (+2 not walked)
+```
+
+The count is the links to items the walk would have followed -- not a link
+to a source file or a URL, and not one to an item already shown with `(*)`.
+A closed item with no link to another item says nothing after its name.
+
+`--closed-hops <N>` follows links out of a closed item for `N` hops. With no
+flag, `N` is 0 and nothing after a closed item is walked. A link from a
+closed item to an open one is never walked, as `close` refuses that
+direction, and it is counted the same way.
+
 The links that point at an item are not walked: finding them means every item
 in the backlog, and a link's text is the target's file name, so a search for
 that name finds them.

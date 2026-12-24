@@ -18,8 +18,9 @@ What is left of the flow is the operation of the backlog -- the commands to
 run, in order, and the rule each step follows -- and not the story of an
 item's life. The part of that story that is a rule holds either way: an item
 is closed when it is settled, and `## Outcome` says how it settled, which is
-why one that is not settled stays open. That moves to the topic that is about
-the rules the backlog is kept by.
+why one that is not settled stays open. That moves to `overview`, which
+already says what a backlog is and what an item is, and which is where the
+reason for a rule is given.
 
 The orders, the commands and the files are unchanged.
 
@@ -78,8 +79,8 @@ about them.
   this should be able to say what happens to an item and in what order.
 - **Buttons for the rest are one line each.** Each step ends with the topic
   or help that has its detail, so the flow stays the entry point and not the
-  reference. Where the detail has no other place yet, it stays in the flow
-  until the topic it belongs in exists; trimming is not losing.
+  reference. A detail that has no other place yet is written in the help of
+  its command first (see below); trimming is not losing.
 - **A command has one entry in the order.** A reader who knows a command name
   finds it where the order reaches it, and nowhere twice.
 - **The static shape of the files is stated once**, at the top: two states,
@@ -92,8 +93,8 @@ file is the command's detail, not the flow's.
   who reads it once: when a paragraph is written for a reader who already
   knows the tool, it goes in the topic that reader would search in.
 
-**The rule an item's life follows moves out of the flow into a topic of its
-own, or into the topic that already holds it.** What the flow keeps is the
+**The rule an item's life follows moves out of the flow into `overview`.**
+What the flow keeps is the
 one rule a step needs: write `## Outcome` saying how it settled, and `close`
 the item once it is settled. What it gives up is the story -- why an item is
 closed when settled and not when the work is done, the accepted RFC that
@@ -102,9 +103,14 @@ and how a `plan` and a `review` are closed. The reader who meets the commands
 has to apply one rule at each step; the reader asking what being settled
 means is reading about the rule, and asks for it by name.
 
-Where that rule goes is open (see below). It is not `flow`: the flow is the
-operation of the backlog, and telling an item's life is a different question
-from which command to run next.
+That rule goes into `overview`, under what an item is. It is not `flow`: the
+flow is the operation of the backlog, and telling an item's life is a
+different question from which command to run next. It is not a topic of its
+own either: a topic named for the rule would have to be named for a concept,
+and "settled" is not a state any file shows -- what a file shows is the
+directory it is in and whether `## Outcome` has text. A reader looking for
+what being settled means finds the answer under what a backlog is, next to
+the reason the rule has. The flow keeps one line pointing there.
 
 **Nothing the code or a pull request says points at an item.** An item may
 cite `src/` and `README.md`, but neither may point back, and a pull request
@@ -122,6 +128,11 @@ it is a command rather than an option go to `explain feedback` and `--help`.
 
 `flow_still_mentions_feedback` in `tests/explain.rs` asks for `nokori
 feedback` and `nokori explain feedback` in the flow; the section keeps both.
+
+**The work is done in three small changes.** The rule for an item's life
+goes into `overview`, and the detail no topic holds goes into the help of
+`check` and `close`, each as a change of its own. The flow is cut last and
+keeps only the steps and the pointer each one has.
 
 ## Alternatives
 
@@ -148,13 +159,10 @@ a topic, and a new one per detail is more to keep in line than the flow was.
 
 ## Open questions
 
-- **Where the rule an item's life follows goes.** It is a topic of its own
-  (a name such as `settled`, or the rule the backlog is kept by), or it joins
-  `overview`, which already holds what a backlog is and why an item is a
-  record, and the rule that nothing outside the backlog points at an item.
-  `overview` is where the reason for a rule lives, and this is a rule with a
-  reason; a topic of its own is easier to find by name. Decided when the
-  text is written.
+- **How `overview` takes the rule without turning into a flow.** `overview`
+  is a premise and a set of reasons, not a list of steps; the rule is carried
+  by what it says about why a closed item is not edited and why an item and
+  its change are kept apart, with the steps themselves left in `flow`.
 - **The notation and the form of the text.** How the steps are shown --
   headings, a numbered list, a table, the shell block with the line under it
   -- and how long a paragraph should be. This RFC says what goes in; the
@@ -165,4 +173,11 @@ a topic, and a new one per detail is more to keep in line than the flow was.
   each paragraph.
 - **Whether each thing cut is in the topic the pointer names.** The first
   step is to check that; where it is not, it is added there in the same
-  change, or stays in the flow until it is.
+  change, or goes into the help of its command (see below). The pointer
+  names a topic; a command's own help is not a topic.
+- **How much of the detail the help of `check` and `close` has to say.**
+  Their help now refers to `explain flow` for where they fit and what closing
+  means. The help takes what a topic does not hold before the flow is cut,
+  without a separate RFC: the help says what the command accepts and what it
+  refuses, and `explain` stays what spans commands. How much each paragraph
+  cut from the flow needs is read off that paragraph.

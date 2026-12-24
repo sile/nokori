@@ -14,6 +14,13 @@ states, the commands in the order they are run, the rule each step follows,
 and where to go for the rest. The details stay where they already are -- in
 the command's help and in the topic about it -- and are cut from the flow.
 
+What is left of the flow is the operation of the backlog -- the commands to
+run, in order, and the rule each step follows -- and not the story of an
+item's life. The part of that story that is a rule holds either way: an item
+is closed when it is settled, and `## Outcome` says how it settled, which is
+why one that is not settled stays open. That moves to the topic that is about
+the rules the backlog is kept by.
+
 The orders, the commands and the files are unchanged.
 
 ## Motivation
@@ -48,17 +55,22 @@ Each change added the case and its reason. The result is that the rule is
 stated once and then argued about in the same place, for the one reader who
 would ask.
 
-**One kind is given its own treatment in the middle of a rule about every
-kind.** A rule about citing an earlier item ends by saying that a `feedback`
-does not have to look. A reader following the rule has to work out whether
-they are the exception; a reader who does not use `feedback` reads a sentence
-about a kind they never see.
+**The life of an item is told as a story rather than stated as a rule.**
+The `Closing` section runs through what an item is when it is settled, which
+kinds are closed without the work being done, how an accepted RFC differs,
+why it stays open until its change lands, how an item and its change are
+committed apart, and how a `plan` and a `review` fit. The part of that which
+is the operation of the backlog -- close when settled, write `## Outcome` --
+belongs in the flow. The rest is the rule the life follows, and a rule is
+read once and applied, not read in the middle of the steps.
 
 ## Design
 
-**A rule for the flow: it states the order of the steps and the rule each
-step follows. The detail of a command, the reason for a design choice, and
-the exception of one kind belong in the topic about them.**
+**The flow is the operation of the backlog: the commands in the order they
+are run and the rule each one follows.** It states the order of the steps
+and the rule each step follows. The detail of a command, the reason for a
+design choice, and the life of an item beyond the rule belong in the topic
+about them.
 
 - **The order is a sequence of steps, each with a command and one sentence
   of what it does.** `create`, write the item, `check`, write `## Outcome`,
@@ -80,7 +92,30 @@ file is the command's detail, not the flow's.
   who reads it once: when a paragraph is written for a reader who already
   knows the tool, it goes in the topic that reader would search in.
 
-The feedback section is where the rule is applied in full: it says who
+**The rule an item's life follows moves out of the flow into a topic of its
+own, or into the topic that already holds it.** What the flow keeps is the
+one rule a step needs: write `## Outcome` saying how it settled, and `close`
+the item once it is settled. What it gives up is the story -- why an item is
+closed when settled and not when the work is done, the accepted RFC that
+stays open until its change lands, the item committed apart from its change,
+and how a `plan` and a `review` are closed. The reader who meets the commands
+has to apply one rule at each step; the reader asking what being settled
+means is reading about the rule, and asks for it by name.
+
+Where that rule goes is open (see below). It is not `flow`: the flow is the
+operation of the backlog, and telling an item's life is a different question
+from which command to run next.
+
+**Nothing the code or a pull request says points at an item.** An item may
+cite `src/` and `README.md`, but neither may point back, and a pull request
+carries the change and not the item. The rule is stated in `explain overview`
+under `What an item is`, and the flow has a paragraph explaining it because
+the flow's own statement -- an accepted RFC stays open until its change lands
+-- is the reason the two end up together. Once the life of an item leaves
+the flow, that paragraph goes with it, and the rule stays where it already is,
+in `overview`. The flow keeps at most a line pointing at it.
+
+**The feedback section is where the rule is applied in full**: it says who
 sends a report, that it lands in `backlog/open/` of the repository given,
 and that the rest of the flow happens there. The name, the options, and why
 it is a command rather than an option go to `explain feedback` and `--help`.
@@ -100,12 +135,26 @@ The shortest. It loses because the rule is what the flow is for, not only
 the order: without the sentence on why a closed item is not edited, `close`
 moving a file is a move and not a rule.
 
+**Leave the life of an item in the flow and only cut the command details.**
+The smaller change, and the one that keeps the accepted-RFC paragraph where a
+reader of the commands meets it. It loses because the life is the largest
+part of the flow after the command detail, and it is read the way a rule is
+read, not the way a step is. A reader who comes back to the flow for the form
+of `close` steps past all of it every time.
+
 **Give every detail a topic of its own and link to all of them.** It makes
 each small piece findable. It loses because most of the detail already has
 a topic, and a new one per detail is more to keep in line than the flow was.
 
 ## Open questions
 
+- **Where the rule an item's life follows goes.** It is a topic of its own
+  (a name such as `settled`, or the rule the backlog is kept by), or it joins
+  `overview`, which already holds what a backlog is and why an item is a
+  record, and the rule that nothing outside the backlog points at an item.
+  `overview` is where the reason for a rule lives, and this is a rule with a
+  reason; a topic of its own is easier to find by name. Decided when the
+  text is written.
 - **The notation and the form of the text.** How the steps are shown --
   headings, a numbered list, a table, the shell block with the line under it
   -- and how long a paragraph should be. This RFC says what goes in; the

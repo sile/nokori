@@ -1,13 +1,13 @@
 //! The block `forest` prints for one backlog.
 //!
-//! The walk inside a block is [`tree`](crate::tree)'s, in the direction an
-//! item holds its links. What `forest` adds is the heading naming the backlog
-//! a walk belongs to, and what a block says when there is nothing to walk.
+//! The walk inside a block is [`tree`](crate::tree)'s. What `forest` adds is
+//! the heading naming the backlog a walk belongs to, and what a block says
+//! when there is nothing to walk.
 
 use std::path::Path;
 
 use crate::model::Item;
-use crate::tree::{Direction, Tree, tree_of};
+use crate::tree::{Tree, tree_of};
 
 /// The open items of one backlog, under a heading saying which backlog it
 /// is, as `forest` prints them.
@@ -40,7 +40,7 @@ impl Block {
 
     fn titled(dir: &str, roots: &[&Item], items: &[Item]) -> Self {
         let heading = format!("== {dir} ==");
-        let tree = tree_of(roots, items, Direction::Holds);
+        let tree = tree_of(roots, items);
         Self { heading, tree }
     }
 

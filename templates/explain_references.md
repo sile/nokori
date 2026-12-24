@@ -180,8 +180,7 @@ nokori tree backlog/open/<item>.md
 ```
 
 Prints the item and the items reachable from it, one per line, nested one
-level per hop. By default the walk follows the links the item holds -- what
-it needs, which is the half an open item asks about:
+level per hop. The walk follows the links the item holds -- what it needs:
 
 ```
 open/20261114-rfc-show-the-relations-between-items
@@ -190,17 +189,9 @@ open/20261114-rfc-show-the-relations-between-items
 └── closed/20261114-rfc-say-when-a-link-is-written
 ```
 
-With `--invert` (or `-i`) it follows the links that point at the item -- what
-came from it, which is the half a settled one asks about:
-
-```
-closed/20261114-rfc-show-the-relations-between-items
-├── closed/20261114-rfc-tree-shows-one-direction
-└── closed/20261113-feedback-235217
-```
-
-The two are the same walk with one step different: only the set of
-neighbours changes, and the order and the mark are the same in both.
+The links that point at an item are not walked: finding them means every item
+in the backlog, and a link's text is the target's file name, so a search for
+that name finds them.
 
 Every line starts with `open/` or `closed/`: the directory the item is in,
 which is the item's state. That is what the tree is read for -- an open item
@@ -208,10 +199,10 @@ can be started when what it links is closed -- so the root says its state too,
 and a reader looking for what still blocks an item does not have to open each
 one to find out.
 
-No line says which file holds the link that reached it, because the run said
-the direction once and every line under the root has it. Each line names its
-item by the text a link to it carries, so the line and the link in a file are
-read as the same string.
+No line says which file holds the link that reached it, because the walk has
+one direction and every line under the root has it. Each line names its item
+by the text a link to it carries, so the line and the link in a file are read
+as the same string.
 
 An item reached twice below one line is printed once: two links to one item
 are one relation. An item the run has already printed is printed where a later

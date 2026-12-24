@@ -561,13 +561,6 @@ fn close_item(file: &str) -> Result<(PathBuf, Vec<PathBuf>), String> {
 }
 
 fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
-    let invert = noargs::flag("invert")
-        .short('i')
-        .doc(
-            "Follow the links that point at the item instead of the links it holds\n\nThe default follows what the item needs, which is the half an open item asks about. This follows what came from it, which is the half a settled one asks about.",
-        )
-        .take(&mut args)
-        .is_present();
     // Any number of items, in the order given. The name says `[ITEM]...` for
     // the help text, as `noargs` spells zero or more; a missing first one is
     // not an error, since the run without one is the run that walks every open
@@ -589,11 +582,6 @@ fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
     }
 
     let items = read_items(Path::new("."))?;
-    let direction = if invert {
-        nokori::Direction::PointsAt
-    } else {
-        nokori::Direction::Holds
-    };
 
     // No argument is the same run with the open items as the list, so it is one
     // walk either way. The run says which items it answered for, since those
@@ -614,7 +602,7 @@ fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
         println!();
     }
 
-    let tree = nokori::tree_command(&files, &items, direction)?;
+    let tree = nokori::tree_command(&files, &items)?;
 
     // Written in one go through a locked handle. A run with no argument walks
     // every open item, and its text can be long enough that one `write_all` is

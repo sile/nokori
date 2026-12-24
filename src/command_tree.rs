@@ -9,15 +9,15 @@ use crate::item::is_item_path;
 use crate::links::normalize;
 use crate::model::Item;
 use crate::templates::{CLOSED_DIR, OPEN_DIR};
-use crate::tree::{Direction, Tree, tree_of};
+use crate::tree::{Tree, tree_of};
 
-/// The walk `tree` prints for `files`, over `items`, following `direction`.
+/// The walk `tree` prints for `files`, over `items`.
 ///
 /// A path that is not an item is refused rather than skipped, and the two ways
 /// it can fail read apart: a path outside `open/` and `closed/` is not an item
 /// at all, and one inside them that no file has is a name that is not there.
 /// `tree` walks the links between items, so either one leaves nothing to walk.
-pub fn tree(files: &[PathBuf], items: &[Item], direction: Direction) -> Result<Tree, String> {
+pub fn tree(files: &[PathBuf], items: &[Item]) -> Result<Tree, String> {
     let mut roots = Vec::with_capacity(files.len());
     for file in files {
         let path = normalize(file);
@@ -38,5 +38,5 @@ name. Pass the path of a file in one of them.",
         };
         roots.push(item);
     }
-    Ok(tree_of(&roots, items, direction))
+    Ok(tree_of(&roots, items))
 }

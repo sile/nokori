@@ -232,7 +232,7 @@ fn a_link_is_named_by_the_file_it_points_at() {
 }
 
 #[test]
-fn the_walk_follows_the_direction_it_is_given() {
+fn the_walk_follows_the_links_an_item_holds() {
     let items = vec![
         item(
             "backlog/open/20250102-bug-later.md",
@@ -240,31 +240,26 @@ fn the_walk_follows_the_direction_it_is_given() {
         ),
         item("backlog/closed/20250101-bug-earlier.md", &[]),
     ];
-    let holds = nokori::Tree::of(
+    let tree = nokori::Tree::of(
         &[std::path::Path::new("backlog/open/20250102-bug-later.md")],
         &items,
-        nokori::Direction::Holds,
     )
     .expect("the item is in the set");
     assert_eq!(
-        holds.as_str(),
+        tree.as_str(),
         "open/20250102-bug-later\n└── closed/20250101-bug-earlier\n"
     );
 
-    // The same relation read the other way: the closed item is pointed at by
-    // the open one, and what the closed one holds is nothing.
-    let points = nokori::Tree::of(
+    // The links that point at the closed item are not walked: what it holds is
+    // nothing, so it is printed alone.
+    let tree = nokori::Tree::of(
         &[std::path::Path::new(
             "backlog/closed/20250101-bug-earlier.md",
         )],
         &items,
-        nokori::Direction::PointsAt,
     )
     .expect("the item is in the set");
-    assert_eq!(
-        points.as_str(),
-        "closed/20250101-bug-earlier\n└── open/20250102-bug-later\n"
-    );
+    assert_eq!(tree.as_str(), "closed/20250101-bug-earlier\n");
 }
 
 #[test]
@@ -272,7 +267,6 @@ fn the_walk_refuses_an_item_that_is_not_in_the_set() {
     let error = nokori::Tree::of(
         &[std::path::Path::new("backlog/open/20250101-bug-x.md")],
         &[],
-        nokori::Direction::Holds,
     )
     .expect_err("nothing was read, so there is nothing to walk");
 

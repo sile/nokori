@@ -43,10 +43,19 @@ fn tree(dir: &Path, start: &str) -> String {
     String::from_utf8_lossy(&output.stdout).into_owned()
 }
 
-fn inverted(dir: &Path, start: &str) -> String {
-    let output = nokori(dir, &["tree", "--invert", start]);
-    assert!(output.status.success(), "{output:?}");
-    String::from_utf8_lossy(&output.stdout).into_owned()
+#[test]
+fn tree_has_no_invert_flag() {
+    let dir = repo("no-invert", &[("open/20250101-bug-alone.md", "nothing")]);
+
+    let output = nokori(
+        &dir,
+        &["tree", "--invert", "backlog/open/20250101-bug-alone.md"],
+    );
+    assert!(!output.status.success(), "{output:?}");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("--invert"), "{stderr}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
 }
 
 #[test]
@@ -61,9 +70,9 @@ fn tree_prints_an_item_with_nothing_around_it_alone() {
 
 #[test]
 fn tree_follows_the_links_the_item_holds_by_default() {
-    // The open item links the closed one. By default the walk leaves from the
-    // end that holds the link, so the closed item is reached and its own links
-    // are followed after it -- and it links nothing.
+    // The open item links the closed one. The walk leaves from the end that
+    // holds the link, so the closed item is reached and its own links are
+    // followed after it -- and it links nothing.
     let dir = repo(
         "holds",
         &[
@@ -81,13 +90,10 @@ fn tree_follows_the_links_the_item_holds_by_default() {
         "open/20250102-bug-later\n└── closed/20250101-bug-earlier\n"
     );
 
-    // The other direction is the other half of the same relation: the closed
-    // item is pointed at by the open one, and holds no link itself.
-    let printed = inverted(&dir, "backlog/closed/20250101-bug-earlier.md");
-    assert_eq!(
-        printed,
-        "closed/20250101-bug-earlier\n└── open/20250102-bug-later\n"
-    );
+    // The closed item holds no link, so walking from it prints it alone; the
+    // links that point at it are not walked.
+    let printed = tree(&dir, "backlog/closed/20250101-bug-earlier.md");
+    assert_eq!(printed, "closed/20250101-bug-earlier\n");
 
     std::fs::remove_dir_all(&dir).expect("failed to clean up");
 }

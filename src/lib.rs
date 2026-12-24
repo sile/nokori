@@ -52,4 +52,4 @@ pub use templates::{
     OPEN_README_TEMPLATE, OUTCOME_SECTION, README_FILES, TODO_MARKER, TOPICS, feedback_template,
     template_for, topic,
 };
-pub use tree::{Direction, Tree, tree_of};
+pub use tree::{Tree, tree_of};

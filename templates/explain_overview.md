@@ -64,6 +64,45 @@ backlog kept next to the code is put there for the work's sake, not because
 the code may reach into it.
 
 
+When an item closes
+===================
+
+An item is closed when it is settled, not when the work is finished, and the
+reason it settled is written in `## Outcome`. What settles each kind is in
+`nokori explain kinds`. The case worth arguing here is the accepted `rfc`,
+which is settled yet stays open.
+
+An `rfc` that is accepted stays open until the change it names has landed.
+The decision is settled when the RFC is accepted, so it could be argued that
+the file is ready to close then. It is not, because an accepted RFC is still
+being read against the code while the work is carried out: a detail of the
+design often turns out wrong, and sometimes the whole change is dropped. Each of those is an edit to the
+proposal, and a closed file is never edited. So the RFC closes when the
+implementation lands, and its `## Outcome` names the change that implemented
+it.
+
+An item and the work are two things, and they are committed apart. The item
+is what the work came from, which the person doing the work needs and the
+reviewer does not, and the two are read differently and at different times.
+Put in the same diff, the item is noise in the review and the code is noise
+in the record. So an item is not carried in the pull request that brings in
+the change it asks for or reviews: it is in `backlog/open/` while the work is
+done, and in the branch the work is on, but not in the diff the request
+brings in.
+
+Where the two cannot be separated, as in a project that works on the default
+branch alone, they share a commit; that is a concession to the arrangement,
+not the rule. What a reviewer is reading is the change, and the item is there
+because the two cannot be separated, not because it belongs in the change.
+
+Nothing here is a rule `close` enforces. It reads the file, not whether the
+change it names has landed, so an accepted RFC closed ahead of its
+implementation is refused only if the file itself is unfinished -- an empty
+`## Outcome`, or a link that the move would break. What keeps such an RFC open
+is the habit this section describes, and the reason for it: a design that is
+edited after it closed leaves a record that says something no longer true.
+
+
 What that asks of the reader
 ============================
 

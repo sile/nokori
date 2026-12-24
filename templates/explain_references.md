@@ -33,6 +33,17 @@ open, and when that one closes the link breaks; that is why `close` refuses a
 link that does not resolve, so the repair happens in the open item that holds
 it before the item closes.
 
+An item that settles another is not finished until the relation is written,
+at one end or the other. One link holds it, since whoever has both files can
+follow it from either side, so which end is the writer's; the usual one is
+later to earlier, the writer of the new item being the one creating the file.
+An open item may cite an open one, but a closed item may not, so the half
+written in the item that closes first has only until that close to be
+written. Looking for the item to cite is also where a duplicate is noticed,
+which `create` cannot do: it writes a file from a slug and reads nothing. It
+is not a ban on items that stand alone, and a `feedback` item is the case
+where the look is optional.
+
 The writer never has to spell a target for a place the file is not in yet: a
 file in `backlog/open/` that links `../closed/x.md` is right where it stands,
 and the same text is right once it is in `backlog/closed/`. `close` does not
@@ -109,6 +120,9 @@ A link to a file in this repository that does not exist is refused all the
 same, since the target is missing. When the item that would settle this one is
 not written yet, say what would settle it, and let that item link back from
 the day it is created.
+
+A link that was already wrong when the file reached `backlog/closed/` stays as
+it is: a closed file is not edited, and the record is what the close produced.
 
 
 Closed never cites open

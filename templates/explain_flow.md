@@ -59,8 +59,8 @@ Closing
 =======
 
 An item is closed once `## Outcome` says how it settled. Why a closed item
-is never edited, and when each kind is settled, is in `nokori explain
-overview`.
+is never edited is in `nokori explain overview`, and what settles each kind
+is in `nokori explain kinds`.
 
 ```shell
 nokori close backlog/open/<file>
@@ -77,13 +77,8 @@ Stopping without closing
 ========================
 
 An item that is not settled stays in `backlog/open/` with the reason written
-in its body. For a `plan`, that is the normal way to stop and resume later:
-the unchecked steps say where the work stopped, so no other record is needed.
-
-A `bug` that cannot be fixed for now, and an `rfc` whose open questions are
-waiting on something, are the same: they stay open, and the body says why. A
-`review` with a question nobody has answered yet is the same case again, and
-an answer saying that the question will not be answered is what lets it close.
+in its body, however long that lasts. `nokori explain kinds` says, for each
+kind, what settles it and what is only a pause.
 
 
 A file the command does not take

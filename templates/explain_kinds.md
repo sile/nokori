@@ -10,6 +10,12 @@ problem rather than the change, that is a `bug` with a note about the fix.
 
 Sections: Summary, Motivation, Design, Alternatives, Open questions.
 
+An RFC that is turned down is closed with the reason in `## Outcome`. One that
+is accepted stays open until the change it names has landed, even though the
+decision is settled: the proposal is still read against the code while the
+work is done, and a closed file is never edited. Its `## Outcome` names the
+change that implemented it.
+
 
 bug
 ===
@@ -22,6 +28,11 @@ Write one when something is wrong in a way that people will hit again. A
 mistake made once and fixed on the spot is a commit, not an item.
 
 Sections: Summary, Reproduction, Observed behavior, Expected behavior, Notes.
+
+A `bug` is closed when it is settled, which is not the same as when it is
+fixed: one that turns out not to be a bug is closed with the reason in
+`## Outcome`. One that cannot be fixed for now stays open, with the reason in
+the body.
 
 
 plan
@@ -43,6 +54,13 @@ first step is the experiment, and the Outcome records what was learned,
 whether the steps ran or the answer was no.
 
 Sections: Goal, Steps, Notes (optional).
+
+A plan is closed when its steps are done, or when it is decided that they will
+not be -- a plan whose steps were decided against is closed with the reason in
+`## Outcome`. Stopping part way and resuming later is not a close: the
+unchecked steps say where the work stopped, so the plan stays in
+`backlog/open/`. A plan is carried out over more than one branch, so no branch
+carries the file and none ticks it; the box is ticked in a commit of its own.
 
 
 feedback
@@ -68,7 +86,9 @@ thought of it. Nothing is reproduced, so the response is to change what the
 program does, or to decline and say why.
 
 An idea not yet worth doing is an ordinary item that happens to be idle, and
-it closes like any other.
+it closes like any other. A `feedback` closes on the decision made about it
+rather than on work done, and either way the decision is written in
+`## Outcome`.
 
 A `feedback` is usually written with `nokori feedback`, which takes the words
 from the person who said them and writes the item into the repository they
@@ -112,6 +132,11 @@ says who that is.
 A review and the change it reviews have lives of their own: either may settle
 first, and the rule about citing a closed item is the same here as anywhere
 else. Run `nokori explain references` for that rule.
+
+A review is closed when its questions have been answered, or when the answer
+turned out to be that nobody was going to answer them. That is usually before
+the change it reviews lands, and a review that closed while the change was
+still open is an ordinary case, not a broken one.
 
 
 Choosing between the kinds

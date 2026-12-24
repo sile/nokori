@@ -1,103 +1,119 @@
-# RFC: the flow says what the reader needs and no more
+# RFC: the flow says the order and the rule, not the details
 
 ## Summary
 
-`explain flow` is cut down to the order the commands are run in, and the
-details that are not a step in that order are left out. Today the topic
-repeats the shape of a file, the options of a command, the reason one command
-is its own command, and the exception one kind gets to a rule about every
-kind. Each of those is in the topic that is about it, or in the command's own
-help, and a reader of the flow has to read past it to find the order.
+`explain flow` is the topic a user opens first and reads most often, so what
+it says has to be the shape of the whole and the rules that hold everywhere,
+not the full account of any one command. As it is now, the topic runs to some
+250 lines and the order is carried in a handful of them; the rest is detail
+somebody would look up, side notes between the steps, and reasons only one
+reader needs.
 
-The rule the change is made by is general, and the feedback section is the
-one it is applied to in full. The other sections are trimmed where the same
-detail has grown in them, and the flow keeps one line for every command so
-that none of them becomes hard to find.
+The change writes the flow for a reader who is meeting the tool: the two
+states, the commands in the order they are run, the rule each step follows,
+and where to go for the rest. The details stay where they already are -- in
+the command's help and in the topic about it -- and are cut from the flow.
 
 The orders, the commands and the files are unchanged.
 
 ## Motivation
 
-The flow is read by somebody learning how an item moves from open to closed.
-What that reader needs is the order and the reason for it -- open, write,
-check, close -- and a sentence on where to go for the rest.
+A user reads the flow before anything else, and comes back to it after. It is
+the one topic that has to be short enough to read in one sitting and to hold
+in the head afterwards.
 
-What is in the topic now is more than that. The section on `check` explains
-what happens with several files and what the exit status means, which is the
-command's behaviour and in its help. The section on `close` lists what the
-check refuses, which is also in its own message. The section on writing a
-report carries the options every command has -- `-m`, `-f`, standard input --
-and the shape of a name, which is in `explain feedback`. A reader who wants
-the order has to read a page about details to find it.
+The text is longer than that for four reasons, and they are different
+problems.
 
-The same thing has happened inside a paragraph. A rule about every kind that
-cites another -- look for the earlier item first -- ends with a sentence
-saying that a `feedback` does not have to, which is an exception to a rule
-stated one paragraph above. The reader who follows the rule now has to work
-out whether they are the exception, and the reader who is not has read a
-sentence about a kind they do not use.
+**The detail of a command is written out in full.** `check` gets five
+paragraphs on which files are stopped at first, what the exit status means,
+what the run with no file is a shorthand for, and why `## Outcome` is left
+out. The section about committing says how a `plan` is carried out over
+branches, how an accepted RFC is closed after its merge, and what `close`
+refuses to enforce. Each is true and worth saying somewhere; none of it is
+the order.
 
-The cost is that the topic stops being the one to read first, and starts
-being the one to search in for the detail you remember.
+**Side notes sit between the steps.** The paragraph on naming the file
+(`YYYYMMDD-feedback-<HHMMSS>.md`, no slug, no title line) is between the
+command and what happens to the report, so the reader who wants to know
+where the report goes reads it first. So is the paragraph on why moving an
+item to another repository is a command and not an option. These are
+reasons about a design choice, not steps.
+
+**One-off decisions are written where the rule belongs.** Three closed
+feedback items were fixed by changing `explain flow`: whether a settled
+relation is ambiguous for an accepted RFC, whether closed links keep
+their links in `tree`, what a `close` of a file already closed does.
+Each change added the case and its reason. The result is that the rule is
+stated once and then argued about in the same place, for the one reader who
+would ask.
+
+**One kind is given its own treatment in the middle of a rule about every
+kind.** A rule about citing an earlier item ends by saying that a `feedback`
+does not have to look. A reader following the rule has to work out whether
+they are the exception; a reader who does not use `feedback` reads a sentence
+about a kind they never see.
 
 ## Design
 
-**One rule: the flow states the order and the reason for it; the shape of a
-file, the options of a command, and the exceptions of one kind belong in the
-topic that is about them.**
+**A rule for the flow: it states the order of the steps and the rule each
+step follows. The detail of a command, the reason for a design choice, and
+the exception of one kind belong in the topic about them.**
 
-**Each command keeps one entry.** A reader who knows the name of a command
-finds it in the flow, with the one sentence saying what it does in the order
-and a pointer to its topic or its help where there is one. The pointer is
-kept even when the section around it is short: it is what makes the rest of
-the material findable.
+- **The order is a sequence of steps, each with a command and one sentence
+  of what it does.** `create`, write the item, `check`, write `## Outcome`,
+  `close`, `feedback` as the way in from outside. A reader who has only read
+  this should be able to say what happens to an item and in what order.
+- **Buttons for the rest are one line each.** Each step ends with the topic
+  or help that has its detail, so the flow stays the entry point and not the
+  reference. Where the detail has no other place yet, it stays in the flow
+  until the topic it belongs in exists; trimming is not losing.
+- **A command has one entry in the order.** A reader who knows a command name
+  finds it where the order reaches it, and nowhere twice.
+- **The static shape of the files is stated once**, at the top: two states,
+the two directories, and that the directory is the state. The naming of a
+file is the command's detail, not the flow's.
+- **A rule covers every kind unless it says so.** Exceptions a kind gets go
+  in that kind's topic (`explain kinds`, `explain feedback`), not after the
+  rule.
+- **The topic stays short enough to read whole.** The measure is the reader
+  who reads it once: when a paragraph is written for a reader who already
+  knows the tool, it goes in the topic that reader would search in.
 
-**`nokori feedback` stays a section, not a paragraph in another one.** It is
-a different way into the flow -- the item is written without `create` -- and a
-reader looking for where a report goes must find it. The section says what
-the command does and points at `nokori explain feedback` for the reporter's
-side; the options, the name, and the reason it is a command rather than an
-option are left to that topic and to `--help`.
+The feedback section is where the rule is applied in full: it says who
+sends a report, that it lands in `backlog/open/` of the repository given,
+and that the rest of the flow happens there. The name, the options, and why
+it is a command rather than an option go to `explain feedback` and `--help`.
 
-**The exception in the relation paragraph goes.** The rule that a new item
-looks for the one it cites is stated as it applies to every kind. The
-`feedback` case is in `explain kinds` and `explain feedback`, which are the
-topics about that kind. The same goes for the other kind-specific remarks in
-the flow, where there are any.
-
-**Nothing is lost from the tool.** The material is not deleted, only taken
-out of the flow because it is said elsewhere already. Where something in the
-flow has no other place yet, the detail stays until the topic it belongs in
-is written; trimming is not the same as losing.
-
-**`flow_still_mentions_feedback` in `tests/explain.rs` still passes.** It
-asks for `nokori feedback` and `nokori explain feedback` in the flow, and the
-section keeps both.
+`flow_still_mentions_feedback` in `tests/explain.rs` asks for `nokori
+feedback` and `nokori explain feedback` in the flow; the section keeps both.
 
 ## Alternatives
 
-**Leave the flow as it is, and fix it only when a detail is wrong.** The
-smallest change. It loses because the page has not become long by one wrong
-sentence; it has become long by a habit of putting the detail where it was
-first written down, and a reader still has to read past it.
+**Fix the flow only where a sentence is wrong.** The smallest change. It
+loses because the text did not get long from one wrong sentence -- it got
+long from writing every detail where it was first thought of, and a reader
+still has to read past it.
 
-**Cut the flow to the two states and the four commands, and move every
-sentence that is not a step.** The shortest flow. It loses because the reason
-is what the flow is for, not only the order: without the paragraph on why a
-closed item is not edited, `close` moving the file is a move and not a rule.
+**Cut the flow to the two states and the commands, and move everything else.**
+The shortest. It loses because the rule is what the flow is for, not only
+the order: without the sentence on why a closed item is not edited, `close`
+moving a file is a move and not a rule.
 
-**Give each detail to a topic of its own, and have the flow link to all of
-them.** It makes each small piece findable. It loses because most of the
-material already has a topic, and a new one per detail is more to keep in line
-than the flow was.
+**Give every detail a topic of its own and link to all of them.** It makes
+each small piece findable. It loses because most of the detail already has
+a topic, and a new one per detail is more to keep in line than the flow was.
 
 ## Open questions
 
-- **How much of the flow is a step, and how much is behaviour.** The rule
-  says the order and the reason for it; whether a paragraph like the one on
-  `check` with no file is behaviour (move it) or a reason (keep it) is a
-  reading of the text, and it is made by editing it and reading the result.
-- **Whether the detail fits in the topic it names.** The first step is to
-  check that each thing taken out of the flow is already in the topic the
-  pointer names. Where it is not, it goes there in the same change, or stays
-  in the flow until it does.
+- **The notation and the form of the text.** How the steps are shown --
+  headings, a numbered list, a table, the shell block with the line under it
+  -- and how long a paragraph should be. This RFC says what goes in; the
+  writing itself is the next step and is judged by reading the result.
+- **How much of the text is a step and how much is behaviour.** The rule says
+  the order and the rule for it. Whether a paragraph like the one on `check`
+  with no file is behaviour (move it) or a rule (keep it) is a reading of
+  each paragraph.
+- **Whether each thing cut is in the topic the pointer names.** The first
+  step is to check that; where it is not, it is added there in the same
+  change, or stays in the flow until it is.

@@ -32,7 +32,10 @@ pub const OPEN_README_TEMPLATE: &str = include_str!("../templates/backlog_open.m
 /// The README `init` writes into `backlog/closed/`.
 pub const CLOSED_README_TEMPLATE: &str = include_str!("../templates/backlog_closed.md");
 
-/// What `init` writes, each with the template for its content.
+/// The README `archive` writes into `backlog/archive/`.
+pub const ARCHIVE_README_TEMPLATE: &str = include_str!("../templates/backlog_archive.md");
+
+/// The READMEs `init` writes, each with the template for its content.
 pub const README_FILES: &[(&str, &str)] = &[
     ("backlog/README.md", BACKLOG_README_TEMPLATE),
     ("backlog/open/README.md", OPEN_README_TEMPLATE),

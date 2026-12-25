@@ -48,8 +48,8 @@ pub use links::{Link, is_external, links, normalize, target_path};
 pub use marker::{find_marker, find_orphan_close, without_comments};
 pub use model::{Clock, Item, feedback_content, feedback_name, is_valid_slug, item_name};
 pub use templates::{
-    ARCHIVE_DIR, BACKLOG_DIR, BACKLOG_README_TEMPLATE, CLOSED_DIR, CLOSED_README_TEMPLATE, KINDS,
-    OPEN_DIR, OPEN_README_TEMPLATE, OUTCOME_SECTION, README_FILES, TODO_MARKER, TOPICS,
-    feedback_template, template_for, topic,
+    ARCHIVE_DIR, ARCHIVE_README_TEMPLATE, BACKLOG_DIR, BACKLOG_README_TEMPLATE, CLOSED_DIR,
+    CLOSED_README_TEMPLATE, KINDS, OPEN_DIR, OPEN_README_TEMPLATE, OUTCOME_SECTION, README_FILES,
+    TODO_MARKER, TOPICS, feedback_template, template_for, topic,
 };
 pub use tree::{Tree, tree_of};

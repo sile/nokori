@@ -619,9 +619,18 @@ Filing twice on one day is not merged into; run the command again tomorrow.",
 
     std::fs::create_dir_all(Path::new(nokori::ARCHIVE_DIR).join(&date))
         .map_err(|e| format!("failed to create `{}`: {e}", group.display()))?;
-    // The README of `backlog/closed/` is not an item, and a group holds no
-    // README of its own: it is the closed directory's note on the directory,
-    // and the fresh `backlog/closed/` the next batch grows in has none either.
+    // `archive/` gets a README the first time a group is filed, so that the
+    // directory says what the groups are. `init` does not write one: a
+    // backlog that never archives would have a directory for nothing. One
+    // already there is the user's, and is left alone.
+    let archive_readme = Path::new(nokori::ARCHIVE_DIR).join("README.md");
+    if !archive_readme.exists() {
+        std::fs::write(&archive_readme, nokori::ARCHIVE_README_TEMPLATE)
+            .map_err(|e| format!("failed to write `{}`: {e}", archive_readme.display()))?;
+    }
+    // The README of `backlog/closed/` is not an item and does not belong to a
+    // group: it is the closed directory's note on the directory, and the
+    // fresh `backlog/closed/` gets a new one below.
     let readme = source.join("README.md");
     if readme.is_file() {
         std::fs::remove_file(&readme)

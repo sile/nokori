@@ -200,9 +200,3 @@ the closed items are, and there is one `backlog/`.
   `init` writes once and refuses to overwrite, and this change is to the
   templates. A repository that wants the new text rewrites its READMEs by
   hand, or runs `nokori init` after removing them.
-- **What `backlog/README.md` should say.** It is outside this RFC. It is the
-  README that `init` writes first, and the only one whose reader is at the top
-  of the backlog rather than in a directory: it currently carries the rule
-  that an item is not a specification, and the statement that the directory a
-  file is in is its state. Which of those stay, and whether its pointer is
-  `explain overview` or a command's `--help`, is a question of its own.

@@ -97,6 +97,12 @@ fn archive_files_the_closed_dir_under_a_group_named_for_today() {
             .exists()
     );
 
+    // The fresh `backlog/closed/` is made the way `init` makes it: the
+    // directory and its README, so that the layout check still finds a
+    // backlog after the move.
+    assert!(dir.join("backlog/closed").is_dir());
+    assert!(dir.join("backlog/closed/README.md").is_file());
+
     // The next batch grows in a fresh `backlog/closed/`, and a second run on
     // the same day is refused rather than merged into.
     std::fs::create_dir_all(dir.join("backlog/closed")).expect("failed to create backlog/closed");

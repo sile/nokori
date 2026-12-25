@@ -635,6 +635,18 @@ Filing twice on one day is not merged into; run the command again tomorrow.",
         )
     })?;
 
+    // `closed/` is a place an item goes, and a backlog without it is one the
+    // layout check refuses. The fresh one is made the way `init` makes it,
+    // README and all; the group holds none, since there is no closed directory
+    // of its own for a README to describe.
+    std::fs::create_dir_all(nokori::CLOSED_DIR)
+        .map_err(|e| format!("failed to create `{}`: {e}", nokori::CLOSED_DIR))?;
+    std::fs::write(
+        Path::new(nokori::CLOSED_DIR).join("README.md"),
+        nokori::CLOSED_README_TEMPLATE,
+    )
+    .map_err(|e| format!("failed to write `{}/README.md`: {e}", nokori::CLOSED_DIR))?;
+
     println!(
         "Archived {} into {}",
         source.display(),
@@ -642,14 +654,10 @@ Filing twice on one day is not merged into; run the command again tomorrow.",
     );
     println!();
     println!(
-        "Commit the move. `{}/` is a fresh directory for the next closed items;",
+        "Commit the move. `{}/` is a fresh directory for the next closed items; `check`",
         nokori::CLOSED_DIR
     );
-    println!("`nokori check` reports the open items whose links to the moved ones are now broken.");
-    println!(
-        "The old README of `{}/` was dropped from the group: there is no README in a group.",
-        nokori::CLOSED_DIR
-    );
+    println!("reports the open items whose links to the moved ones are now broken.");
 
     Ok(())
 }

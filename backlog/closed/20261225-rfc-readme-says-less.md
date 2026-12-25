@@ -215,3 +215,11 @@ the closed items are, and there is one `backlog/`.
   `init` writes once and refuses to overwrite, and this change is to the
   templates. A repository that wants the new text rewrites its READMEs by
   hand, or runs `nokori init` after removing them.
+
+## Outcome
+
+Accepted. Implemented in PR
+[sile/nokori#21](https://github.com/sile/nokori/pull/21): the three directory
+READMEs were cut to what they hold and point at `<command> --help`, and the
+help was brought into line with them (`create --help` names `backlog/open/`
+and its own behaviour, `archive --help` says "closed items").

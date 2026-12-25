@@ -27,6 +27,34 @@ fn unreadable(_: &Path) -> Option<String> {
 const WRITTEN: &str = "# Bug: x\n\n## Summary\n\nIt panics.\n\n## Outcome\n\nIt was fixed.\n";
 
 #[test]
+fn a_closed_item_in_a_group_is_an_item_and_is_closed() {
+    let path = Path::new("backlog/archive/20261225/closed/20250101-bug-x.md");
+    assert!(nokori::is_item_path(path));
+    assert!(nokori::is_closed(path));
+    assert_eq!(nokori::state_label(path), "closed/20250101-bug-x");
+
+    assert!(!nokori::is_item_path(Path::new(
+        "backlog/archive/20261225/open/20250101-bug-x.md"
+    )));
+    assert!(!nokori::is_item_path(Path::new(
+        "backlog/archive/20261225/20250101-bug-x.md"
+    )));
+}
+
+#[test]
+fn a_group_is_read_under_any_directory_in_archive() {
+    // The group is named by the day it is filed, and nokori reads the name from
+    // the path: any directory in `archive/` with a `closed/` is a group.
+    for group in ["20261225", "2026", "archive"] {
+        let path = format!("backlog/archive/{group}/closed/20250101-bug-x.md");
+        assert!(
+            nokori::is_item_path(Path::new(&path)),
+            "{path} should be an item"
+        );
+    }
+}
+
+#[test]
 fn a_written_item_is_closed_under_its_own_name() {
     let decision = nokori::close_item(nokori::CloseSource {
         file: "backlog/open/20250101-bug-x.md",

@@ -59,6 +59,146 @@ const FINISHED: &str =
     "# Bug: empty input panics\n\n## Summary\n\nIt panics.\n\n## Outcome\n\nFixed in abc1234.\n";
 
 #[test]
+fn archive_files_the_closed_dir_under_a_group_named_for_today() {
+    let dir = temp_dir("archive");
+    assert!(nokori(&dir, &["init"]).status.success());
+    std::fs::create_dir_all(dir.join("backlog/closed")).expect("failed to create backlog/closed");
+    std::fs::write(dir.join("backlog/closed/20250101-bug-done.md"), FINISHED)
+        .expect("failed to write the closed item");
+    std::fs::write(dir.join("backlog/open/20250201-bug-now.md"), FINISHED)
+        .expect("failed to write the open item");
+
+    let output = nokori(&dir, &["archive"]);
+    assert!(output.status.success(), "{output:?}");
+
+    // `closed/` moved, `open/` stayed, and the group is the day's name.
+    assert!(!dir.join("backlog/closed/20250101-bug-done.md").exists());
+    assert!(dir.join("backlog/open/20250201-bug-now.md").exists());
+    let groups: Vec<_> = std::fs::read_dir(dir.join("backlog/archive"))
+        .expect("failed to read archive")
+        .map(|e| e.expect("entry").file_name())
+        .collect();
+    assert_eq!(groups.len(), 1, "{groups:?}");
+    let group = groups[0].to_string_lossy().into_owned();
+    assert_eq!(group.len(), 8, "{group}");
+    assert!(group.chars().all(|c| c.is_ascii_digit()), "{group}");
+    assert!(
+        dir.join("backlog/archive")
+            .join(&group)
+            .join("closed/20250101-bug-done.md")
+            .is_file()
+    );
+
+    // The old README is not an item and a group holds no README of its own.
+    assert!(
+        !dir.join("backlog/archive")
+            .join(&group)
+            .join("closed/README.md")
+            .exists()
+    );
+
+    // The next batch grows in a fresh `backlog/closed/`, and a second run on
+    // the same day is refused rather than merged into.
+    std::fs::create_dir_all(dir.join("backlog/closed")).expect("failed to create backlog/closed");
+    std::fs::write(dir.join("backlog/closed/20250102-bug-more.md"), FINISHED)
+        .expect("failed to write the closed item");
+    let output = nokori(&dir, &["archive"]);
+    assert!(!output.status.success(), "{output:?}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn archive_with_nothing_closed_says_so_and_succeeds() {
+    let (dir, _item) = repo_with_item("archive-empty", FINISHED);
+    // `create` writes into `backlog/open/`, and the fixture has no `closed/`
+    // until something is closed, so the success case is the one with a
+    // `closed/` that holds no item.
+    std::fs::create_dir_all(dir.join("backlog/closed")).expect("failed to create backlog/closed");
+
+    let output = nokori(&dir, &["archive"]);
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("nothing was moved"), "{stdout}");
+    assert!(dir.join("backlog/closed").is_dir());
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn check_reports_an_open_item_whose_link_to_a_group_item_does_not_resolve() {
+    // The move into a group breaks the open side's links, and `check` is what
+    // reports them: the closed side is not edited, but the open one still is.
+    let dir = temp_dir("archive-breaks");
+    assert!(nokori(&dir, &["init"]).status.success());
+    std::fs::write(
+        dir.join("backlog/open/20250201-bug-now.md"),
+        "# Bug: now\n\n## Summary\n\nSee [bug-done](../closed/20250101-bug-done.md).\n\n## Outcome\n\n",
+    )
+    .expect("failed to write the open item");
+    std::fs::create_dir_all(dir.join("backlog/archive/20250101/closed"))
+        .expect("failed to create the group");
+    std::fs::write(
+        dir.join("backlog/archive/20250101/closed/20250101-bug-done.md"),
+        FINISHED,
+    )
+    .expect("failed to write the closed item");
+
+    let output = nokori(&dir, &["check", "backlog/open/20250201-bug-now.md"]);
+    assert!(!output.status.success(), "{output:?}");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("not a file"), "{stderr}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn check_accepts_an_open_item_linking_a_group_item_by_its_path() {
+    let dir = temp_dir("archive-links");
+    assert!(nokori(&dir, &["init"]).status.success());
+    std::fs::write(
+        dir.join("backlog/open/20250201-bug-now.md"),
+        "# Bug: now\n\n## Summary\n\nSee [bug-done](../archive/20250101/closed/20250101-bug-done.md).\n\n## Outcome\n\n",
+    )
+    .expect("failed to write the open item");
+    std::fs::create_dir_all(dir.join("backlog/archive/20250101/closed"))
+        .expect("failed to create the group");
+    std::fs::write(
+        dir.join("backlog/archive/20250101/closed/20250101-bug-done.md"),
+        FINISHED,
+    )
+    .expect("failed to write the closed item");
+
+    let output = nokori(&dir, &["check", "backlog/open/20250201-bug-now.md"]);
+    assert!(output.status.success(), "{output:?}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn close_refuses_a_link_that_names_a_group_item_as_if_it_were_in_closed() {
+    // The link resolves from `open/` today because the file is in a group?
+    // No -- `../closed/x.md` names `backlog/closed/x.md`, which is not where
+    // the group item is. So the link is wrong now and again after the move.
+    let (dir, item) = repo_with_item(
+        "group-wrong",
+        "# Bug: empty input panics\n\n## Summary\n\nSee [bug-done](../closed/20250101-bug-done.md).\n\n## Outcome\n\nFixed in abc1234.\n",
+    );
+    std::fs::create_dir_all(dir.join("backlog/archive/20250101/closed"))
+        .expect("failed to create the group");
+    std::fs::write(
+        dir.join("backlog/archive/20250101/closed/20250101-bug-done.md"),
+        FINISHED,
+    )
+    .expect("failed to write the closed item");
+
+    let output = nokori(&dir, &["close", &item]);
+    assert!(!output.status.success(), "{output:?}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
 fn close_moves_a_finished_item() {
     let (dir, item) = repo_with_item("moves", FINISHED);
 

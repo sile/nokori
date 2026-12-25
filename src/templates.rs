@@ -18,6 +18,11 @@ pub const OPEN_DIR: &str = "backlog/open";
 /// The directory holding a closed item, relative to the repository root.
 pub const CLOSED_DIR: &str = "backlog/closed";
 
+/// The directory the groups of old closed items are kept in, relative to the
+/// repository root. A group is `archive/<YYYYMMDD>/closed/`, and `archive/`
+/// holds the groups and nothing else.
+pub const ARCHIVE_DIR: &str = "backlog/archive";
+
 /// The README `init` writes into `backlog/`.
 pub const BACKLOG_README_TEMPLATE: &str = include_str!("../templates/backlog.md");
 

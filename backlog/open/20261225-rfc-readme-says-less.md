@@ -148,10 +148,25 @@ holder, so the question of where the backlog sits does not arise in them.
 `backlog/README.md` still says "this repository" until its own change.
 
 **The help is tidied to match the READMEs afterwards.** `archive --help` says
-"the closed backlog" where the README says closed items, and `check --help`
-and `archive --help` name no `explain` topic. They are not part of this
-change: the READMEs are decided first, and the help is brought into line
-with them in a change of its own.
+"the closed backlog" where the README says closed items, and `create --help`
+says "Create a new item" and does not say where the item is written.
+`create --help` also ends by pointing at `explain flow` for the rest, which
+is the kind of pointer the READMEs are being cleared of. They are not part
+of this change: the READMEs are decided first, and the help is brought into
+line with them in a change of its own.
+
+A README now points the reader at `<command> --help`, so the help is the
+place the reader arrives at next, and it has to say what the README no
+longer says. The help a command gives is the command's own description, and
+it is the one text the command owns; it is corrected with the command.
+`create --help` says that the item is written to `backlog/open/` -- its
+first line becomes "Create a new item in `backlog/open/`" -- `close --help`
+already says the item is moved to `backlog/closed/`, so it needs no change,
+and the help that points at `explain flow` for its behaviour says its own
+behaviour instead.
+Whether the help is self-describing throughout -- whether every command
+says its own behaviour rather than pointing at a topic -- is a larger
+question, and this RFC settles only the commands the READMEs now point at.
 
 ## Alternatives
 

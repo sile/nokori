@@ -1,8 +1,8 @@
 # open
 
-The items of this repository that are still open.
+The open items. An item is made here by `nokori create`.
 
-An item that is not settled stays here. When it is settled, `nokori close`
-moves it to `../closed/`.
+To make a new item, run `nokori create --help`.
 
-Run `nokori explain flow` to read how an item is opened and closed.
+An item is also written here by `nokori feedback`, when a user reports
+something.

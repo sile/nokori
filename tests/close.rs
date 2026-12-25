@@ -106,11 +106,11 @@ fn archive_files_the_closed_dir_under_a_group_named_for_today() {
     );
 
     // `archive/` says what the groups are, and is written once, short, with
-    // the rest left to `explain` as the other READMEs are.
+    // the rest left to the command's help as the other READMEs are.
     let archive_readme = dir.join("backlog/archive/README.md");
     assert!(archive_readme.is_file());
     let content = std::fs::read_to_string(&archive_readme).expect("failed to read archive README");
-    assert!(content.contains("nokori explain "), "{content}");
+    assert!(content.contains("nokori archive --help"), "{content}");
 
     // The fresh `backlog/closed/` is made the way `init` makes it: the
     // directory and its README, so that the layout check still finds a

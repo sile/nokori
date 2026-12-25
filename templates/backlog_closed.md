@@ -1,6 +1,5 @@
 # closed
 
-The items of this repository that are no longer open.
+The closed items. An open item is moved here by `nokori close`.
 
-An item is moved here by `nokori close`. Run `nokori explain flow` to read
-what closing an item means.
+To close an item, run `nokori close --help`.

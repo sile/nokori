@@ -2,20 +2,24 @@
 
 ## Summary
 
-The four READMEs `nokori` writes -- three by `init`, one by `archive` -- are
-cut to what the directory is, and the word that names the thing the backlog
-belongs to is changed from "this repository" to "this backlog". A README is
-written once and goes on being read in a repository that has since moved on:
-the policy it carries cannot follow a change of policy. What it can hold is
-the name of the directory, how the things in it got there, and the command
-that does the work there.
+The three READMEs under the backlog -- `open/`, `closed/`, and `archive/` --
+are cut to what the directory is, and the word that names the thing the
+backlog belongs to is changed from "this repository" to "this backlog". A
+README is written once and goes on being read in a repository that has since
+moved on: the policy it carries cannot follow a change of policy. What it can
+hold is the name of the directory, how the things in it got there, and the
+command that does the work there.
 
 So `open/README.md` and `closed/README.md` stop saying when an item moves and
-what closing means, and `backlog/README.md` stops saying that the directory a
-file is in is its state. Each README says what the directory holds and the
+what closing means, and `archive/README.md` stops saying what a link in a
+filed group points at. Each README says what the directory holds and the
 command that puts things there, and points at the command's help -- `nokori
-create --help`, `nokori close --help` -- rather than an `explain` topic. The
-help lives in the binary, so it is corrected with the text it describes.
+create --help`, `nokori close --help`, `nokori archive --help` -- rather than
+an `explain` topic. The help lives in the binary, so it is corrected with the
+text it describes.
+
+`backlog/README.md` is not part of this change: what it should say is harder
+to settle, and it is left as it is for a decision of its own.
 
 Nothing about the flow or the commands changes, and the files written are the
 same four.
@@ -24,10 +28,10 @@ same four.
 
 **The READMEs say policy that `explain` already says, and cannot correct.**
 `backlog/open/README.md` says "When it is settled, `nokori close` moves it to
-`../closed/`"; `backlog/README.md` says "the directory an item is in is its
-state, and the file itself has no status field"; `backlog/closed/README.md`
-says what closing means. Each is a statement of how nokori works, and each is
-repeated in `explain flow`, which is shipped inside the binary and so is
+`../closed/`"; `backlog/closed/README.md` says what closing means;
+`backlog/archive/README.md` says where a link to an item in a group points.
+Each is a statement of how nokori works, and each is repeated in an `explain`
+topic (`flow` and `references`), which is shipped inside the binary and so is
 always the current text. A README is written once by `init`; a repository that
 ran it in 0.1.0 still has that text after the policy changes. The text that
 cannot be corrected is the one that should say the least.
@@ -38,8 +42,8 @@ cannot be in it." What is in the READMEs today is the policy that rule was
 meant to keep out.
 
 **An `explain` topic named in a README goes stale with the topics.** The
-READMEs point at `nokori explain flow` and `nokori explain overview`. A topic
-is a name, and the set of topics is not fixed: `overview` was added in
+READMEs point at `nokori explain flow` and `nokori explain references`. A
+topic is a name, and the set of topics is not fixed: `overview` was added in
 0.1.x, and a topic that is carrying too much is split into two. When that
 happens the binary is corrected and a README that names the old topic is not.
 The help of a command is corrected with the binary, in the same release, and
@@ -53,16 +57,16 @@ and written by `nokori feedback` when a user reports something. Saying only
 what the directory holds leaves that out, and a reader who has a file in
 front of them has no way to tell what made it.
 
-**"This repository" names the wrong thing.** The READMEs say "the work items
-of this repository", but the directory is a backlog, and a backlog is not
-the same thing as the repository it is kept in: `overview` says the backlog
-may be a repository of its own, and the code and the backlog may be split,
-or the backlog may be put in a project or a workspace that is not a git
-repository at all. nokori reads none of that -- a backlog is a directory with
+**"This repository" names the wrong thing.** The READMEs say "the items of
+this repository", but the directory is a backlog, and a backlog is not the
+same thing as the repository it is kept in: `overview` says the backlog may
+be a repository of its own, and the code and the backlog may be split, or the
+backlog may be put in a project or a workspace that is not a git repository
+at all. nokori reads none of that -- a backlog is a directory with
 `backlog/README.md` -- so the word in the README is the one word the tool
-does not use. A reader who opens `backlog/README.md` has met the word before
-the tool's own vocabulary, and may take "repository" for the work the items
-are about.
+does not use. A reader who opens a README under `backlog/` has met the word
+before the tool's own vocabulary, and may take "repository" for the work the
+items are about.
 
 "Repository" is the right word elsewhere, and stays: `feedback` takes the
 path of a repository to write into (`nokori feedback <path>`, "the
@@ -133,24 +137,15 @@ the backlog. The wording follows `archive --help` in the command, which says
 "the closed backlog"; the README's word is the item, and the help is brought
 into line with it.
 
-**`backlog/README.md`** -- the directory and the tool, and the help:
+**`backlog/README.md` is left alone for now.** Its reader is at the top of
+the backlog rather than in one of its directories, so what it should say --
+the items are not a specification, the code is -- is harder to settle than
+the three directory READMEs. It is a question of its own.
 
-```
-# backlog
-
-This directory holds the items of this backlog, managed with
-[`nokori`](https://github.com/sile/nokori).
-
-Run `nokori create --help` to see how an item is written.
-```
-
-Its pointer is `create` because the reader at the top of the backlog is
-about to add an item to it.
-
-**The word is "this backlog".** `backlog/README.md` names the backlog it
-holds and drops the word repository. The other READMEs say "The open
-items", "The closed items" and "The closed items that were filed away" with no
-holder, so the question does not arise there.
+**The word is "this backlog".** The three READMEs say "The open items",
+"The closed items" and "The closed items that were filed away" with no
+holder, so the question of where the backlog sits does not arise in them.
+`backlog/README.md` still says "this repository" until its own change.
 
 **The help is tidied to match the READMEs afterwards.** `archive --help` says
 "the closed backlog" where the README says closed items, and `check --help`
@@ -205,7 +200,9 @@ the closed items are, and there is one `backlog/`.
   `init` writes once and refuses to overwrite, and this change is to the
   templates. A repository that wants the new text rewrites its READMEs by
   hand, or runs `nokori init` after removing them.
-- **What the root `README.md` does.** It is outside this RFC, which is about
-  the four READMEs `nokori` writes. It is the repository's own front page and
-  has the tool and `explain overview` in it; whether it should be cut to the
-  same shape is a separate question.
+- **What `backlog/README.md` should say.** It is outside this RFC. It is the
+  README that `init` writes first, and the only one whose reader is at the top
+  of the backlog rather than in a directory: it currently carries the rule
+  that an item is not a specification, and the statement that the directory a
+  file is in is its state. Which of those stay, and whether its pointer is
+  `explain overview` or a command's `--help`, is a question of its own.

@@ -177,3 +177,20 @@ closed item is the record of what was decided and why, and the items that no
 link reaches any more are the ones a reader opens years later asking why
 something is the way it is.
 
+## Outcome
+
+Accepted as designed, and built as PR #20 (merged in `e6dbd26`):
+`backlog/archive/<YYYYMMDD>/closed/` holds a group, `nokori archive` files
+`backlog/closed/` into one, and every command reads the groups as well.
+
+Two things were settled while it was built. `nokori archive` leaves a fresh
+`backlog/closed/` behind, README and all, so that the backlog stays one the
+layout check accepts after the move, and the archive directory gets a README
+of its own the first time a group is filed -- not at `init`, since a
+backlog that never archives would have a directory for nothing. A group
+holds no README.
+
+A note was left open by the change: the READMEs say "this repository" for
+the backlog, while `overview` says a backlog may be one repository of its
+own; the wording is weighed separately.
+

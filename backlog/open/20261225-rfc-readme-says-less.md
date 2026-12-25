@@ -1,4 +1,4 @@
-# RFC: the READMEs say less and point at the topic that says the rest
+# RFC: the READMEs say less and point at a command's help
 
 ## Summary
 
@@ -7,13 +7,15 @@ cut to what the directory is, and the word that names the thing the backlog
 belongs to is changed from "this repository" to "this backlog". A README is
 written once and goes on being read in a repository that has since moved on:
 the policy it carries cannot follow a change of policy. What it can hold is
-the name of the directory and a pointer at the topic that has the rest.
+the name of the directory, how the things in it got there, and the command
+that does the work there.
 
 So `open/README.md` and `closed/README.md` stop saying when an item moves and
-what closing means -- that is `explain flow` -- and `backlog/README.md` stops
-saying that the directory a file is in is its state -- that is `explain flow`
-too. Each README keeps one sentence of what the directory holds and one
-`nokori explain` pointer, which is what they were meant to be.
+what closing means, and `backlog/README.md` stops saying that the directory a
+file is in is its state. Each README says what the directory holds and the
+command that puts things there, and points at the command's help -- `nokori
+create --help`, `nokori close --help` -- rather than an `explain` topic. The
+help lives in the binary, so it is corrected with the text it describes.
 
 Nothing about the flow or the commands changes, and the files written are the
 same four.
@@ -35,6 +37,22 @@ The repository already has the rule, in the test that guards the READMEs:
 cannot be in it." What is in the READMEs today is the policy that rule was
 meant to keep out.
 
+**An `explain` topic named in a README goes stale with the topics.** The
+READMEs point at `nokori explain flow` and `nokori explain overview`. A topic
+is a name, and the set of topics is not fixed: `overview` was added in
+0.1.x, and a topic that is carrying too much is split into two. When that
+happens the binary is corrected and a README that names the old topic is not.
+The help of a command is corrected with the binary, in the same release, and
+so it can be kept true. A README that names a command's `--help` instead of a
+topic does not have to change when the topics do.
+
+**A directory's README says how its things got there.** A reader who opens
+`backlog/open/README.md` sees files in it and wants to know where they came
+from. The directory is not filled by hand: an item is made by `nokori create`
+and written by `nokori feedback` when a user reports something. Saying only
+what the directory holds leaves that out, and a reader who has a file in
+front of them has no way to tell what made it.
+
 **"This repository" names the wrong thing.** The READMEs say "the work items
 of this repository", but the directory is a backlog, and a backlog is not
 the same thing as the repository it is kept in: `overview` says the backlog
@@ -54,11 +72,68 @@ it means there. In the READMEs it is used for the thing the directory is.
 
 ## Design
 
-**Each README says what the directory holds, and where the rest is.** One or
-two sentences, plus one `nokori explain <topic>` line. No step, no rule about
-when an item moves, no statement of what a state means.
+**Each README says what the directory holds, how the things in it got there,
+and where to find out how to do it.** One or two sentences of what the
+directory holds and the command that puts things in it, then a
+`<command> --help` line for the reader who is about to do that. No step, no
+rule about when an item moves, no statement of what a state means, and no
+`explain` topic named.
 
-**`backlog/README.md`** -- the directory and the tool, and the pointer:
+**`backlog/open/README.md`** -- the state, the commands that put items there,
+and the help:
+
+```
+# open
+
+The open items. An item is made here by `nokori create`.
+
+To make a new item, run `nokori create --help`.
+
+An item is also written here by `nokori feedback`, when a user reports
+something.
+```
+
+The first paragraph is where the items in the directory came from, and the
+second is for the reader who is about to make one. A command that does not
+create in this directory is not part of the second paragraph, because that
+is an instruction for the reader; `feedback` is a fact about the directory,
+so it goes in a paragraph of its own after the two. The reader does not run
+`feedback` to make an item here, so its help is not pointed at.
+
+**`backlog/closed/README.md`** -- the state, the command that moves things
+here, and the help:
+
+```
+# closed
+
+The closed items. An open item is moved here by `nokori close`.
+
+To close an item, run `nokori close --help`.
+```
+
+The directory a closed item came from is named, so that the two state READMEs
+read as one pair.
+
+**`backlog/archive/README.md`** -- the state, the command that moves things
+here, and the help:
+
+```
+# archive
+
+The closed items that were filed away. A closed item is moved here by
+`nokori archive`.
+
+To file closed items away, run `nokori archive --help`.
+```
+
+The items are called items, not backlogs: a reader who meets "backlogs"
+here could take it for more than one `backlog/` directory, of which there is
+one. What was filed is the closed items, and the directory they sit in is
+the backlog. The wording follows `archive --help` in the command, which says
+"the closed backlog"; the README's word is the item, and the help is brought
+into line with it.
+
+**`backlog/README.md`** -- the directory and the tool, and the help:
 
 ```
 # backlog
@@ -66,53 +141,22 @@ when an item moves, no statement of what a state means.
 This directory holds the items of this backlog, managed with
 [`nokori`](https://github.com/sile/nokori).
 
-Run `nokori explain overview` to read what a backlog is.
+Run `nokori create --help` to see how an item is written.
 ```
 
-**`backlog/open/README.md`** -- the state, and the pointer:
-
-```
-# open
-
-The open items.
-
-Run `nokori explain flow` to read how an item is opened and closed.
-```
-
-**`backlog/closed/README.md`** -- the state, and the pointer:
-
-```
-# closed
-
-The closed items.
-
-Run `nokori explain flow` to read what closing an item means.
-```
-
-**`backlog/archive/README.md`** -- the groups, and the pointer:
-
-```
-# archive
-
-The closed backlogs that were filed away.
-
-A group is named by the day it was filed, `YYYYMMDD`. `nokori archive` makes
-one.
-
-Run `nokori explain references` to read where a link to an item in a group
-points.
-```
-
-The archive README keeps its sentence naming the group, since a group is a
-directory a reader meets by listing `backlog/archive/` and there is no topic
-that names it. It drops the sentence about holding what was in `../closed/`
-then, which is `explain references`.
+Its pointer is `create` because the reader at the top of the backlog is
+about to add an item to it.
 
 **The word is "this backlog".** `backlog/README.md` names the backlog it
-holds and drops the word repository. The two state READMEs say "The open
-items" and "The closed items" with no holder, so the question does not arise
-there, and the archive README drops "of this repository" with the rest of
-its longer sentence.
+holds and drops the word repository. The other READMEs say "The open
+items", "The closed items" and "The closed items that were filed away" with no
+holder, so the question does not arise there.
+
+**The help is tidied to match the READMEs afterwards.** `archive --help` says
+"the closed backlog" where the README says closed items, and `check --help`
+and `archive --help` name no `explain` topic. They are not part of this
+change: the READMEs are decided first, and the help is brought into line
+with them in a change of its own.
 
 ## Alternatives
 
@@ -137,18 +181,31 @@ for a reader who has a topic printed; a README is the first thing the reader
 sees and has to stand on its own, and the policy it would print is the
 policy that cannot be corrected.
 
+**Keep the `explain` topic named in the README and accept the staleness.**
+The shortest chain: one line and the topic is there. It loses because a
+topic's name is the thing that changes when a topic is split, and the README
+is the one file that cannot be corrected -- the `--help` line has the same
+length and does not name a topic.
+
+**Point `open/README.md` at `nokori check --help`.** It follows from "a
+reader of a directory is pointed at the command that runs on it", and
+`check` is the command for an item in `open/`. It loses because `check` acts
+on one item and what a README is about is the directory; the thing that says
+what `open/` holds is `explain flow`, and a README that names the directory's
+state at all is pointing at a topic rather than a command.
+
+**Say "closed backlogs" in `archive/README.md`.** It matches the name of the
+directory and the command in it. It loses because "backlogs" reads as more
+than one `backlog/` directory, and what was filed is not a backlog at all:
+the closed items are, and there is one `backlog/`.
+
 ## Open questions
 
-- **How short is short enough.** The state READMEs above are one sentence
-  and a pointer. A reader who opens `backlog/open/README.md` before following
-  the pointer knows the directory's name and its state, which is what it
-  takes to use it; anything more is the topic's job.
-- **Whether `backlog/archive/README.md` should name the group by day.** It is
-  the one README that keeps a second sentence, because a reader listing
-  `backlog/archive/` sees the group directories with names nothing else
-  explains. If `explain references` is judged to cover it, the sentence goes
-  and the README is one line.
 - **Whether the existing READMEs in a repository are left alone.** They are:
   `init` writes once and refuses to overwrite, and this change is to the
-templates. A repository that wants the new text rewrites its READMEs by
+  templates. A repository that wants the new text rewrites its READMEs by
   hand, or runs `nokori init` after removing them.
+- **What the root `README.md` does.** It is outside this RFC, which is about
+  the four READMEs `nokori` writes. It is the repository's own front page and
+  has the tool and `explain overview` in it; whether it should be cut to the
+  same shape is a separate question.

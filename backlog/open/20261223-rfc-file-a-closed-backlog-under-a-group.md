@@ -123,10 +123,20 @@ group and not on that path is not resolved, as any wrong path is not. The
 refusals `close` makes are unchanged, and the check of an open item's link
 to a moved closed one is the ordinary one, reported by `check`.
 
-**What the commands read.** `tree`, `forest`, `check` and `close` look for a
-closed item by its name in `backlog/closed/` and in every group found as
-above. A name is in one place, so the lookup is the one it is today, done in
-more than one directory.
+**What the commands read.** `read_items` reads every item under
+`backlog/open/`, `backlog/closed/` and each `backlog/archive/<group>/closed/`,
+and every command works from that list: `tree`, `forest` and `check` resolve
+a link as a path against the items read, and `close` and `tree` given a file
+find the item by its path in the same list. A name is in one place, so the
+reads are the ones they are today, done in more directories.
+
+**The link rules do not change.** A link is still resolved as a path from
+the directory the item is in, and an item in a group resolves the same way;
+once `read_items` has read the groups, the existing rule covers a target in a
+group and nothing in `check` has to be told about groups. `nokori explain
+references` takes the change lightly -- a short mention that an item can be
+in a group, not a new section, since this is not something the ordinary flow
+uses often.
 
 **`tree` does not print the group.** A line says `closed/<name>` as it does
 today; the group is the directory the item is filed in, not part of what the
@@ -167,14 +177,3 @@ closed item is the record of what was decided and why, and the items that no
 link reaches any more are the ones a reader opens years later asking why
 something is the way it is.
 
-## Open questions
-
-- **Do the references and the check have to change with it?** The commands
-  that look for a closed item by name (`tree`, `forest`, `check`, `close`)
-  read every group, and `nokori explain references` takes the change lightly
-  -- a short mention that an item can be in a group, not a new section, since
-  a link from an item in a group is a relative path written by the writer,
-  the same as any link, and this is not a thing the ordinary flow uses often.
-  Whether the existing rule -- a path from the directory of the item --
-  already covers a target in a group once the lookup knows the groups is to
-  be checked when the change is made.

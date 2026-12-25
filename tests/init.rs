@@ -41,10 +41,11 @@ fn init_creates_the_three_readmes() {
         let content = std::fs::read_to_string(&readme).expect("failed to read generated README");
         // Each one is short and says where the rest is: a file `init` writes
         // once cannot follow a change of policy, so the policy cannot be in
-        // it.
+        // it. The state READMEs point at a command's help, which is
+        // corrected with the command; the top one still points at a topic.
         assert!(
-            content.contains("nokori explain "),
-            "{path} does not point at the rule: {content}"
+            content.contains("nokori explain ") || content.contains(" --help"),
+            "{path} does not point at the rest: {content}"
         );
     }
 

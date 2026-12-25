@@ -413,6 +413,77 @@ fn tree_with_no_item_and_nothing_open_says_so_and_succeeds() {
     std::fs::remove_dir_all(&dir).expect("failed to clean up");
 }
 
+// The group's own `closed/` is one more directory below `backlog/`, so an open
+// item's link to it goes up one more level. What the line prints is the
+// state and the name, not the group: a group is where the item is filed, not
+// a third state.
+#[test]
+fn tree_walks_a_closed_item_in_a_group_without_printing_the_group() {
+    let dir = repo(
+        "group",
+        &[
+            (
+                "open/20250102-bug-later.md",
+                "came from [bug-earlier](../archive/20250101/closed/20250101-bug-earlier.md)",
+            ),
+            ("archive/20250101/closed/20250101-bug-earlier.md", "earlier"),
+        ],
+    );
+
+    let printed = tree(&dir, "backlog/open/20250102-bug-later.md");
+    assert_eq!(
+        printed,
+        "open/20250102-bug-later\n└── closed/20250101-bug-earlier\n"
+    );
+
+    // The group is read from the path, so naming the item in it walks it like
+    // any closed root.
+    let printed = tree(
+        &dir,
+        "backlog/archive/20250101/closed/20250101-bug-earlier.md",
+    );
+    assert_eq!(printed, "closed/20250101-bug-earlier\n");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn tree_refuses_a_closed_item_in_a_place_that_is_not_open_closed_or_a_group() {
+    let dir = repo(
+        "not-a-group",
+        &[("elsewhere/20250101-bug-odd.md", "nothing")],
+    );
+
+    let output = nokori(&dir, &["tree", "backlog/elsewhere/20250101-bug-odd.md"]);
+    assert!(!output.status.success(), "{output:?}");
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
+#[test]
+fn tree_reads_a_group_by_its_path_not_by_a_list() {
+    // A group filed by hand is a directory with a `closed/` in `archive/`, so
+    // it is read with no setting anywhere.
+    let dir = repo(
+        "hand-group",
+        &[
+            (
+                "open/20250103-bug-now.md",
+                "see [bug-old](../archive/2024/closed/20240101-bug-old.md)",
+            ),
+            ("archive/2024/closed/20240101-bug-old.md", "old"),
+        ],
+    );
+
+    let printed = tree(&dir, "backlog/open/20250103-bug-now.md");
+    assert_eq!(
+        printed,
+        "open/20250103-bug-now\n└── closed/20240101-bug-old\n"
+    );
+
+    std::fs::remove_dir_all(&dir).expect("failed to clean up");
+}
+
 // A deep chain of links is where a recursive walk runs out of stack. The walk
 // is recursive, so this says how deep it gets: a year's worth of items is
 // deeper than a backlog is likely to be, and shallow enough to be quick.

@@ -2,13 +2,16 @@
 
 use std::path::Path;
 
-use crate::templates::{CLOSED_DIR, OPEN_DIR};
+use crate::templates::{ARCHIVE_DIR, CLOSED_DIR, OPEN_DIR};
 
-/// Says whether a path names an item: a file directly in `backlog/open/` or
-/// `backlog/closed/` whose name is `YYYYMMDD-<kind>-<slug>.md`.
+/// Says whether a path names an item: a file whose name is
+/// `YYYYMMDD-<kind>-<slug>.md`, in `backlog/open/`, in `backlog/closed/`, or
+/// in the `closed/` of a group of `backlog/archive/`.
 pub fn is_item_path(path: &Path) -> bool {
     let parent = path.parent().unwrap_or_else(|| Path::new(""));
-    if parent != Path::new(OPEN_DIR) && parent != Path::new(CLOSED_DIR) {
+    let place =
+        parent == Path::new(OPEN_DIR) || parent == Path::new(CLOSED_DIR) || is_group_closed(parent);
+    if !place {
         return false;
     }
     let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
@@ -19,6 +22,26 @@ pub fn is_item_path(path: &Path) -> bool {
     };
     let digits = stem.chars().take_while(char::is_ascii_digit).count();
     digits == 8 && stem[digits..].starts_with('-')
+}
+
+/// Says whether `parent` is the `closed/` of a group: the path ends in
+/// `<group>/closed` below `backlog/archive/`, the shape every group has.
+///
+/// The group is any directory name, since the user names a group by the day
+/// it was filed and nokori reads it from the path; what makes it a group is
+/// that its `closed/` sits in `archive/`.
+pub fn is_group_closed(parent: &Path) -> bool {
+    let mut parts = parent.components().rev();
+    let Some(closed) = parts.next() else {
+        return false;
+    };
+    let Some(group) = parts.next() else {
+        return false;
+    };
+    let mut rest = parts.rev();
+    closed.as_os_str() == "closed"
+        && !group.as_os_str().is_empty()
+        && rest.by_ref().eq(Path::new(ARCHIVE_DIR).components())
 }
 
 /// The label a line prints for an item: its file name without `.md`, which is
@@ -43,10 +66,15 @@ pub fn state_label(path: &Path) -> String {
     format!("{state}/{}", item_label(name))
 }
 
-/// Says whether an item's path is in `backlog/closed/`: the directory is the
-/// item's state, the same thing the line's `open/` or `closed/` prefix says.
+/// Says whether an item's path is closed: the item is in `backlog/closed/` or
+/// in the `closed/` of a group. The directory is the item's state, the same
+/// thing the line's `open/` or `closed/` prefix says; a group is not a third
+/// state.
 pub fn is_closed(path: &Path) -> bool {
-    path.parent() == Some(Path::new(CLOSED_DIR))
+    let Some(parent) = path.parent() else {
+        return false;
+    };
+    parent == Path::new(CLOSED_DIR) || is_group_closed(parent)
 }
 
 /// The name a link's target is written as when the link has to go: its text

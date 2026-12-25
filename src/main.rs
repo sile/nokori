@@ -91,6 +91,19 @@ fn main() -> noargs::Result<()> {
     {
         return run_close(args);
     }
+    if noargs::cmd("archive")
+        .doc(concat!(
+            "File the closed backlog away under a group named for today\n",
+            "\n",
+            "Moves `backlog/closed/` into `backlog/archive/<YYYYMMDD>/closed/`, leaving `backlog/open/` where it is. The next batch of closed items grows in a fresh `backlog/closed/`.\n",
+            "\n",
+            "Run this when the directory has grown too long to read. Nothing calls it for you, and nothing is counted: the groups are read from their paths, so every command finds the items in them.",
+        ))
+        .take(&mut args)
+        .is_present()
+    {
+        return run_archive(args);
+    }
     if noargs::cmd("tree")
         .doc(
             "Print the items reachable from one item\n\nSee how items refer to each other with `nokori explain references`.",
@@ -560,6 +573,122 @@ fn close_item(file: &str) -> Result<(PathBuf, Vec<PathBuf>), String> {
     Ok((destination.to_path_buf(), broken))
 }
 
+/// Files `backlog/closed/` away under `backlog/archive/<YYYYMMDD>/closed/`.
+///
+/// The day is the one `date` gives, so a group is named for the run that
+/// filed it and the groups sort by day. A day already taken is refused rather
+/// than merged into: two archives on one day is more than the purpose asks.
+/// Nothing is moved if `backlog/closed/` is not there or holds no item, and no
+/// link is checked: the links that break are the open side's, and that side
+/// is still edited.
+fn run_archive(args: noargs::RawArgs) -> noargs::Result<()> {
+    if let Some(help) = args.finish()? {
+        print!("{help}");
+        return Ok(());
+    }
+
+    let date = now()?.date;
+    let source = Path::new(nokori::CLOSED_DIR);
+    if !source.is_dir() {
+        return Err(format!(
+            r"`{}/` is not there, so there is no closed backlog to file away.",
+            nokori::CLOSED_DIR
+        )
+        .into());
+    }
+
+    let closed_items = item_files_in(source, nokori::CLOSED_DIR)?;
+    if closed_items.is_empty() {
+        println!(
+            "`{}/` holds no item to file away, so nothing was moved.",
+            nokori::CLOSED_DIR
+        );
+        return Ok(());
+    }
+
+    let group = Path::new(nokori::ARCHIVE_DIR).join(&date);
+    let destination = group.join("closed");
+    if destination.exists() {
+        return Err(format!(
+            r"`{}` is already there, so there is a group for this day.
+Filing twice on one day is not merged into; run the command again tomorrow.",
+            destination.display()
+        )
+        .into());
+    }
+
+    std::fs::create_dir_all(Path::new(nokori::ARCHIVE_DIR).join(&date))
+        .map_err(|e| format!("failed to create `{}`: {e}", group.display()))?;
+    // `archive/` gets a README the first time a group is filed, so that the
+    // directory says what the groups are. `init` does not write one: a
+    // backlog that never archives would have a directory for nothing. One
+    // already there is the user's, and is left alone.
+    let archive_readme = Path::new(nokori::ARCHIVE_DIR).join("README.md");
+    if !archive_readme.exists() {
+        std::fs::write(&archive_readme, nokori::ARCHIVE_README_TEMPLATE)
+            .map_err(|e| format!("failed to write `{}`: {e}", archive_readme.display()))?;
+    }
+    // The README of `backlog/closed/` is not an item and does not belong to a
+    // group: it is the closed directory's note on the directory, and the
+    // fresh `backlog/closed/` gets a new one below.
+    let readme = source.join("README.md");
+    if readme.is_file() {
+        std::fs::remove_file(&readme)
+            .map_err(|e| format!("failed to remove `{}`: {e}", readme.display()))?;
+    }
+    std::fs::rename(source, &destination).map_err(|e| {
+        format!(
+            "failed to move `{}` to `{}`: {e}",
+            source.display(),
+            destination.display()
+        )
+    })?;
+
+    // `closed/` is a place an item goes, and a backlog without it is one the
+    // layout check refuses. The fresh one is made the way `init` makes it,
+    // README and all; the group holds none, since there is no closed directory
+    // of its own for a README to describe.
+    std::fs::create_dir_all(nokori::CLOSED_DIR)
+        .map_err(|e| format!("failed to create `{}`: {e}", nokori::CLOSED_DIR))?;
+    std::fs::write(
+        Path::new(nokori::CLOSED_DIR).join("README.md"),
+        nokori::CLOSED_README_TEMPLATE,
+    )
+    .map_err(|e| format!("failed to write `{}/README.md`: {e}", nokori::CLOSED_DIR))?;
+
+    println!(
+        "Archived {} into {}",
+        source.display(),
+        destination.display()
+    );
+    println!();
+    println!(
+        "Commit the move. `{}/` is a fresh directory for the next closed items; `check`",
+        nokori::CLOSED_DIR
+    );
+    println!("reports the open items whose links to the moved ones are now broken.");
+
+    Ok(())
+}
+
+/// The item files directly in `dir`, named relative to the repository root as
+/// `relative`, sorted by path.
+fn item_files_in(dir: &Path, relative: &str) -> Result<Vec<PathBuf>, String> {
+    let entries =
+        std::fs::read_dir(dir).map_err(|e| format!("failed to read `{}`: {e}", dir.display()))?;
+    let mut files = Vec::new();
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("failed to read `{}`: {e}", dir.display()))?;
+        let name = entry.file_name();
+        let path = Path::new(relative).join(&name);
+        if nokori::is_item_path(&nokori::normalize(&path)) {
+            files.push(path);
+        }
+    }
+    files.sort();
+    Ok(files)
+}
+
 fn run_tree(mut args: noargs::RawArgs) -> noargs::Result<()> {
     let closed_hops: usize = noargs::opt("closed-hops")
         .ty("N")
@@ -735,9 +864,9 @@ fn open_item_files(root: &Path) -> Result<Vec<PathBuf>, String> {
     Ok(files)
 }
 
-/// Reads every item under `backlog/open/` and `backlog/closed/` of the backlog
-/// in `root`, with the links each one holds, keyed by the path the links are
-/// resolved against.
+/// Reads every item under `backlog/open/`, `backlog/closed/` and the `closed/`
+/// of each group of `backlog/archive/` in `root`, with the links each one
+/// holds, keyed by the path the links are resolved against.
 ///
 /// The paths are relative to `root` rather than to where the run was started,
 /// so that one backlog is read the same way wherever it is found. A link that
@@ -749,8 +878,13 @@ fn open_item_files(root: &Path) -> Result<Vec<PathBuf>, String> {
 /// file.
 fn read_items(root: &Path) -> Result<Vec<nokori::Item>, String> {
     let mut items = Vec::new();
-    for state in [nokori::OPEN_DIR, nokori::CLOSED_DIR] {
-        let dir = root.join(state);
+    let mut places = vec![
+        PathBuf::from(nokori::OPEN_DIR),
+        PathBuf::from(nokori::CLOSED_DIR),
+    ];
+    places.extend(group_closed_dirs());
+    for state in places {
+        let dir = root.join(&state);
         let entries = match std::fs::read_dir(&dir) {
             Ok(entries) => entries,
             // A directory that is not there holds no item, and a backlog with
@@ -770,11 +904,38 @@ fn read_items(root: &Path) -> Result<Vec<nokori::Item>, String> {
                 .map_err(|e| format!("failed to read `{}`: {e}", on_disk.display()))?;
             // Relative to the backlog, so that a backlog read from anywhere
             // gives the same paths to the walk.
-            let path = Path::new(state).join(&name);
+            let path = state.join(&name);
             items.push(item_from(&path, &name, &content));
         }
     }
     Ok(items)
+}
+
+/// The `closed/` directories of the groups of `backlog/archive/`, relative to
+/// the repository root, in path order.
+///
+/// A group is a directory with a `closed/` in it: nokori reads the groups from
+/// the path rather than from a list, so there is nothing to configure and a
+/// group filed by hand is read as well. A `archive/` that is not there, and a
+/// directory in it without a `closed/`, hold no item and are skipped.
+fn group_closed_dirs() -> Vec<PathBuf> {
+    let archive = Path::new(nokori::ARCHIVE_DIR);
+    let entries = match std::fs::read_dir(archive) {
+        Ok(entries) => entries,
+        Err(_) => return Vec::new(),
+    };
+    let mut dirs = Vec::new();
+    for entry in entries.flatten() {
+        if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            continue;
+        }
+        let group = archive.join(entry.file_name());
+        if group.join("closed").is_dir() {
+            dirs.push(group.join("closed"));
+        }
+    }
+    dirs.sort();
+    dirs
 }
 
 /// Builds an item from its path and text: the label a line prints, and the

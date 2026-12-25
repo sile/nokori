@@ -30,6 +30,7 @@ fn every_command_answers_help() {
         &["create", "--help"],
         &["close", "--help"],
         &["check", "--help"],
+        &["archive", "--help"],
         &["tree", "--help"],
         &["forest", "--help"],
         &["explain", "--help"],

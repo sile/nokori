@@ -28,6 +28,13 @@ link, never from the root of the repository. That is why the first and third
 rows are a bare filename -- those items are neighbours -- and why the second
 row, which reaches out of its own directory, starts with `../`.
 
+A closed item may also be in a group of an old closed backlog, at
+`backlog/archive/<YYYYMMDD>/closed/`. A group is still one more directory a
+link can reach: the rule is the same path from the directory of the item
+that holds the link, so a link from an open item to one in a group is
+`../archive/<group>/closed/<name>.md`. The group is not a third state, and a
+line prints the item the same way either way.
+
 Write the path that is correct now. An item may cite an item that is still
 open, and when that one closes the link breaks; that is why `close` refuses a
 link that does not resolve, so the repair happens in the open item that holds
@@ -123,6 +130,9 @@ the day it is created.
 
 A link that was already wrong when the file reached `backlog/closed/` stays as
 it is: a closed file is not edited, and the record is what the close produced.
+The same holds for an item filed into a group: `nokori archive` moves
+`backlog/closed/` into a group without checking links, and what the move
+breaks is the open items' links to fix, which `check` reports.
 
 
 Closed never cites open

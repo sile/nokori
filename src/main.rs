@@ -41,7 +41,11 @@ fn main() -> noargs::Result<()> {
     }
     if noargs::cmd("create")
         .doc(
-            "Create a new item\n\nChoose the kind with `nokori explain kinds`; `explain flow` says the rest.",
+            concat!(
+                "Create a new item in `backlog/open/`\n",
+                "\n",
+                "Choose the kind with `nokori explain kinds`. The item is written to `backlog/open/`; `nokori check` says whether it is written, and `nokori close` moves it to `backlog/closed/` when it is done.",
+            ),
         )
         .take(&mut args)
         .is_present()
@@ -93,7 +97,7 @@ fn main() -> noargs::Result<()> {
     }
     if noargs::cmd("archive")
         .doc(concat!(
-            "File the closed backlog away under a group named for today\n",
+            "File closed items away under a group named for today\n",
             "\n",
             "Moves `backlog/closed/` into `backlog/archive/<YYYYMMDD>/closed/`, leaving `backlog/open/` where it is. The next batch of closed items grows in a fresh `backlog/closed/`.\n",
             "\n",
